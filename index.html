@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Word Formation – Above and Beyond 2.1</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #fff; color: #111; font-family: Calibri, Carlito, "Segoe UI", Arial, sans-serif; font-size: 15px; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 28px 20px 60px; }
+  h1, h2 { text-align: center; margin: 0 0 4px; font-weight: 700; }
+  h1 { font-size: 20px; } h2 { font-size: 17px; }
+  .sub { text-align: center; margin-bottom: 24px; font-weight: 700; }
+  .crumbs { font-size: 14px; margin-bottom: 18px; }
+  .crumbs a { color: #111; cursor: pointer; text-decoration: underline; }
+  .btns { display: flex; flex-direction: column; gap: 10px; max-width: 420px; margin: 0 auto; }
+  .btn { background: #fff; border: 1px solid #111; padding: 12px 16px; font: inherit; font-size: 16px; cursor: pointer; text-align: left; border-radius: 4px; }
+  .btn:hover { background: #f3f3f3; }
+  .btn small { display: block; color: #666; font-size: 13px; margin-top: 2px; }
+  table.wf { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  table.wf th, table.wf td { border: 1px solid #111; padding: 3px 6px; vertical-align: top; }
+  table.wf th { background: #dbe5f1; font-weight: 700; }
+  .ln { display: flex; align-items: center; gap: 3px; min-height: 24px; flex-wrap: wrap; }
+  .ln b { font-weight: 700; }
+  .sep { color: #333; white-space: pre; }
+  input.w { flex: 1 1 70px; min-width: 70px; font: inherit; padding: 2px 4px; border: 1px solid #bbb; border-radius: 3px; outline: none; background: #fff; }
+  input.w:focus { border-color: #555; }
+  input.w.ok { background: #e3f6e3; border-color: #2e8b3a; color: #1d6b28; font-weight: 700; }
+  input.w.bad { background: #fde6e6; border-color: #c62828; color: #b71c1c; }
+  .bar { display: flex; gap: 12px; align-items: center; margin-top: 16px; flex-wrap: wrap; }
+  .primary { background: #111; color: #fff; border: 1px solid #111; padding: 10px 22px; font: inherit; font-size: 15px; cursor: pointer; border-radius: 4px; }
+  .ghost { background: #fff; color: #111; border: 1px solid #111; padding: 10px 16px; font: inherit; font-size: 15px; cursor: pointer; border-radius: 4px; }
+  .stat { font-size: 14px; color: #444; }
+  .msg { font-size: 14px; color: #1d6b28; }
+  .hist { margin-top: 36px; }
+  .hist h3 { font-size: 16px; margin: 0 0 8px; border-bottom: 1px solid #111; padding-bottom: 4px; }
+  .rec { border: 1px solid #ddd; border-radius: 4px; margin-bottom: 8px; }
+  .rec summary { padding: 8px 10px; cursor: pointer; font-size: 14px; }
+  .rec .body { padding: 4px 12px 10px; font-size: 14px; }
+  .g { color: #1d6b28; font-weight: 700; } .r { color: #b71c1c; font-weight: 700; } .e { color: #777; }
+  .rec table { border-collapse: collapse; margin-top: 6px; }
+  .rec td, .rec th { border: 1px solid #ddd; padding: 3px 8px; text-align: left; }
+  .tools { text-align: center; margin-top: 36px; font-size: 13px; color: #666; }
+  .tools button { background: none; border: none; text-decoration: underline; color: #666; cursor: pointer; font: inherit; }
+  .empty { color: #777; font-size: 14px; }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<input type="file" id="importFile" accept="application/json" style="display:none">
+<script>
+const DATA = [{"unit":1,"title":"Technology and Society","inputs":[{"n":1,"rows":[[[[{"w":"avoidance","b":false}]],[[{"w":"avoid","b":true}]],[[{"w":"avoidable","b":false},{"s":" "},{"s":"X"}],[{"w":"unavoidable","b":false}]],[[{"w":"avoidably","b":false}],[{"w":"unavoidably","b":false}]]],[[[{"w":"consumption","b":false}]],[[{"w":"consume","b":false}]],[[{"w":"consumable","b":true}]],[]],[[[{"w":"definition","b":false}]],[[{"w":"define","b":true}]],[[{"w":"definable","b":false}]],[]],[[[{"w":"engagement","b":false}]],[[{"w":"engage","b":false}],[{"w":"disengage","b":false}]],[[{"w":"disengaged","b":true},{"s":" "},{"s":"X"}],[{"w":"engaged","b":false}],[{"w":"engaging","b":false}]],[]],[[[{"w":"effectiveness","b":false}]],[],[[{"w":"effective","b":false},{"s":" "},{"s":"X"}],[{"w":"ineffective","b":false}]],[[{"w":"effectively","b":true}],[{"w":"ineffectively","b":false}]]],[[[{"w":"efficiency","b":false}]],[],[[{"w":"efficient","b":true},{"s":" "},{"s":"X"}],[{"w":"inefficient","b":false}]],[[{"w":"efficiently","b":false},{"s":"/"},{"w":"inefficiently","b":false}]]],[[],[[{"w":"ensure","b":true}]],[],[]],[[[{"w":"extremity","b":false}]],[],[[{"w":"extreme","b":true}]],[[{"w":"extremely","b":false}]]],[[],[],[[{"w":"holistic","b":true}]],[[{"w":"holistically","b":false}]]],[[[{"w":"ignorance","b":false}]],[[{"w":"ignore","b":true}]],[[{"w":"ignorant","b":false}]],[[{"w":"ignorantly","b":false}]]],[[[{"w":"influence","b":false}],[{"w":"influencer","b":false}]],[[{"w":"influence","b":true}]],[[{"w":"influential","b":false}]],[[{"w":"influentially","b":false}]]],[[[{"w":"insight","b":true}]],[],[[{"w":"insightful","b":false}]],[[{"w":"insightfully","b":false}]]],[[[{"w":"implementation","b":false}]],[[{"w":"implement","b":true}]],[],[]],[[[{"w":"isolation","b":false}]],[[{"w":"isolate","b":true}]],[[{"w":"isolated","b":false}],[{"w":"isolating","b":false}]],[]],[[[{"w":"manipulation","b":false}]],[[{"w":"manipulate","b":true}]],[[{"w":"manipulative","b":false}]],[[{"w":"manipulatively","b":false}]]],[[[{"w":"necessity","b":false}]],[],[[{"w":"necessary","b":false},{"s":" "},{"s":"X"}],[{"w":"unnecessary","b":false}]],[[{"w":"necessarily","b":true}]]],[[[{"w":"prevention","b":false}]],[[{"w":"prevent","b":true}]],[[{"w":"preventable","b":false},{"s":" "},{"s":"X"}],[{"w":"unpreventable","b":false}]],[[{"w":"preventively","b":false}]]],[[],[],[[{"w":"primary","b":false}]],[[{"w":"primarily","b":true}]]],[[[{"w":"resource","b":true}]],[],[[{"w":"resourceful","b":false}]],[[{"w":"resourcefully","b":false}]]],[[[{"w":"revival","b":false}]],[[{"w":"revive","b":true}]],[[{"w":"reviving","b":false}]],[]],[[[{"w":"transformation","b":false}],[{"w":"transformer","b":false}]],[[{"w":"transform","b":true}]],[[{"w":"transformative","b":false}],[{"w":"transformational","b":false}]],[]],[[[{"w":"treatment","b":false}]],[[{"w":"treat","b":true}]],[],[]],[[[{"w":"value","b":false}]],[[{"w":"value","b":false}]],[[{"w":"valuable","b":true}],[{"w":"invaluable","b":false}]],[]]]},{"n":2,"rows":[[[[{"w":"Accuracy","b":false},{"s":"/"},{"w":"accurateness","b":false}]],[],[[{"w":"Accurate","b":false},{"s":"/"},{"w":"inaccurate","b":false}]],[[{"w":"Accurately","b":true},{"s":"/"},{"w":"inaccurately","b":true}]]],[[[{"w":"addition","b":true}]],[[{"w":"add","b":false}]],[[{"w":"additional","b":false}]],[[{"w":"additionally","b":false}]]],[[[{"w":"article","b":true}]],[],[],[]],[[[{"w":"border","b":true}]],[[{"w":"border","b":false}]],[],[]],[[[{"w":"challenge","b":true}]],[[{"w":"challenge","b":false}]],[[{"w":"challenging","b":false}]],[]],[[[{"w":"comparison","b":false}]],[[{"w":"compare","b":true}]],[[{"w":"comparative","b":false}]],[[{"w":"comparatively","b":false}]]],[[[{"w":"concrete","b":true}]],[],[],[]],[[],[[{"w":"deserve","b":true}]],[[{"w":"deserved","b":false}]],[[{"w":"deservedly","b":false}]]],[[[{"w":"disability","b":false}]],[[{"w":"disable","b":false}]],[[{"w":"disabled","b":true}]],[]],[[[{"w":"efficiency","b":false}]],[],[[{"w":"efficient","b":true}]],[[{"w":"efficiently","b":false}]]],[[[{"w":"equality","b":false}]],[[{"w":"equal","b":false}]],[[{"w":"equal","b":true}]],[[{"w":"equally","b":false}]]],[[[{"w":"expectation","b":false}]],[[{"w":"expect","b":true}]],[[{"w":"expected","b":false}]],[[{"w":"expectantly","b":false}]]],[[[{"w":"Facility","b":true},{"s":"/"},{"w":"facilitation","b":false}]],[[{"w":"facilitate","b":false}]],[],[]],[[[{"w":"feed","b":false}],[{"w":"food","b":false}]],[[{"w":"feed","b":true}]],[],[]],[[[{"w":"interruption","b":false}]],[[{"w":"interrupt","b":true}]],[[{"w":"interrupted","b":false}]],[[{"w":"interruptedly","b":false}]]],[[[{"w":"instance","b":true}]],[],[],[]],[[[{"w":"issue","b":true}]],[[{"w":"issue","b":false}]],[],[]],[[[{"w":"lack","b":true}]],[[{"w":"lack","b":false}]],[[{"w":"lacking","b":false}]],[]],[[[{"w":"pleasure","b":true}]],[[{"w":"please","b":false}]],[[{"w":"pleasant","b":false},{"s":"/"},{"w":"unpleasant","b":false}]],[[{"w":"pleasantly","b":false},{"s":"/"},{"w":"unpleasantly","b":false}]]],[[[{"s":"("},{"s":"the"},{"s":") "},{"w":"public","b":false}],[{"w":"publicity","b":false}]],[],[[{"w":"public","b":true}]],[[{"w":"publicly","b":false}]]],[[[{"w":"region","b":true}]],[],[[{"w":"regional","b":false}]],[[{"w":"regionally","b":false}]]],[[[{"w":"security","b":true}]],[[{"w":"secure","b":false}]],[],[[{"w":"securely","b":false},{"s":"/"},{"w":"insecurely","b":false}]]],[[],[[{"w":"spoil","b":true}]],[[{"w":"spoilt","b":false},{"s":"/"},{"w":"spoiled","b":false}]],[]],[[[{"w":"support","b":true}]],[[{"w":"support","b":true}]],[[{"w":"supportive","b":false}]],[[{"w":"supportively","b":false}]]],[[[{"w":"urbanization","b":true}]],[[{"w":"urbanize","b":true}]],[[{"w":"urban","b":true}]],[]]]},{"n":3,"rows":[[[[{"w":"admiration","b":false}]],[[{"w":"admire","b":true}]],[[{"w":"admirable","b":false}]],[[{"w":"admirably","b":false}]]],[[[{"w":"border","b":true}]],[[{"w":"border","b":false}]],[],[]],[[[{"w":"consideration","b":false}]],[[{"w":"consider","b":true}]],[[{"w":"considerable","b":false},{"s":"/ "},{"w":"considerate","b":false}]],[[{"w":"considerably","b":false},{"s":"/"},{"w":"considerately","b":false}]]],[[[{"w":"construction","b":true}],[{"w":"constructor","b":false}]],[[{"w":"construct","b":false}]],[[{"w":"constructive","b":false}]],[[{"w":"constructively","b":false}]]],[[[{"w":"dam","b":true}]],[],[],[]],[[[{"w":"decoration","b":false}]],[[{"w":"decorate","b":true}]],[[{"w":"decorative","b":false}]],[]],[[[{"w":"exposure","b":false}]],[[{"w":"expose","b":true}]],[[{"w":"exposed","b":false}]],[]],[[],[],[[{"w":"eventual","b":false}]],[[{"w":"eventually","b":true}]]],[[[{"w":"familiarity","b":false},{"s":"/"},{"w":"unfamiliarity","b":false}]],[[{"w":"familiarize","b":false}]],[[{"w":"familiar","b":true}],[{"w":"unfamiliar","b":false}]],[]],[[[{"w":"feature","b":true}]],[[{"w":"feature","b":false}]],[],[]],[[[{"w":"flood","b":true}]],[[{"w":"flood","b":false}]],[],[]],[[[{"w":"flow","b":false}]],[[{"w":"flow","b":false}]],[[{"w":"flowing","b":true}]],[]],[[],[[{"w":"hide","b":false}]],[[{"w":"hidden","b":true}]],[]],[[[{"w":"horizon","b":false}]],[],[[{"w":"horizontal","b":true}]],[[{"w":"horizontally","b":false}]]],[[[{"w":"identification","b":false}]],[[{"w":"identify","b":true}]],[[{"w":"identifiable","b":false},{"s":"/"},{"w":"identical","b":false}]],[[{"w":"identically","b":false}]]],[[],[[{"w":"initialize","b":false}]],[[{"w":"initial","b":true}]],[[{"w":"initially","b":false}]]],[[[{"w":"length","b":true}]],[[{"w":"lengthen","b":false}]],[],[]],[[[{"w":"ornament","b":false}]],[],[[{"w":"ornamental","b":false}]],[]],[[[{"w":"participation","b":false}],[{"w":"participant","b":false}]],[[{"w":"participate","b":true}]],[[{"w":"participatory","b":false}]],[]],[[],[],[[{"w":"particular","b":false}]],[[{"w":"particularly","b":true}]]],[[[{"w":"pedestrian","b":true}]],[],[],[]],[[],[],[[{"w":"prevalent","b":true}]],[]],[[[{"w":"promise","b":false}]],[[{"w":"promise","b":false}]],[[{"w":"promising","b":true}]],[[{"w":"promisingly","b":false}]]],[[[{"w":"remainder","b":false}]],[[{"w":"remain","b":true}]],[],[]],[[[{"w":"sculpture","b":true}]],[],[],[]],[[[{"w":"structure","b":true}]],[[{"w":"structure","b":false}]],[[{"w":"structural","b":false}]],[[{"w":"structurally","b":false}]]],[[],[],[[{"w":"vertical","b":true}]],[[{"w":"vertically","b":false}]]]]},{"n":4,"rows":[[[],[[{"w":"affect","b":true}]],[],[]],[[[{"w":"appearance","b":false}]],[[{"w":"appear","b":true}]],[],[]],[[[{"w":"celebration","b":false}]],[[{"w":"celebrate","b":true}]],[],[]],[[[{"w":"dust","b":true}]],[],[[{"w":"dusty","b":false}]],[]],[[[{"w":"election","b":true}]],[[{"w":"elect","b":false}]],[],[]],[[],[],[[{"w":"equal","b":false}]],[[{"w":"equally","b":true}]]],[[[{"w":"experience","b":false}]],[[{"w":"experience","b":true}]],[[{"w":"experienced","b":false},{"s":" "},{"s":"X"}],[{"w":"inexperienced","b":false}]],[]],[[[{"w":"gain","b":false}]],[[{"w":"gain","b":true}]],[],[]],[[[{"w":"identity","b":true}]],[],[[{"w":"identical","b":false}]],[[{"w":"identically","b":false}]]],[[[{"w":"increase","b":false}]],[[{"w":"increase","b":true}]],[[{"w":"increasing","b":false}]],[[{"w":"increasingly","b":false}]]],[[[{"w":"issue","b":true}]],[],[],[]],[[[{"w":"leader","b":false}]],[[{"w":"lead","b":true}]],[[{"w":"leading","b":false}]],[]],[[],[[{"w":"mention","b":true}]],[],[]],[[[{"w":"pollution","b":true}]],[[{"w":"pollute","b":false}]],[[{"w":"polluted","b":false}],[{"w":"polluting","b":false}]],[]],[[],[[{"w":"provide","b":true}]],[],[]],[[[{"w":"public","b":false}]],[],[[{"w":"public","b":true}]],[]],[[[{"w":"reduction","b":false}]],[[{"w":"reduce","b":true}]],[],[]],[[[{"w":"relocation","b":false}]],[[{"w":"relocate","b":true}]],[[{"w":"relocated","b":false}]],[]],[[[{"w":"region","b":true}]],[],[[{"w":"regional","b":false}]],[]],[[[{"w":"removal","b":false}]],[[{"w":"remove","b":true}]],[[{"w":"removable","b":false}]],[]],[[[{"w":"respect","b":false}]],[[{"w":"respect","b":true}]],[[{"w":"respectful","b":false}]],[[{"w":"respectfully","b":false}]]],[[[{"w":"society","b":true}]],[],[],[]],[[],[[{"w":"suffer","b":true}]],[],[]],[[[{"w":"trust","b":true}]],[[{"w":"trust","b":false}]],[[{"w":"trustworthy","b":false}]],[]],[[[{"w":"unemployment","b":true},{"s":" "},{"s":"X"}],[{"w":"employment","b":false}]],[[{"w":"employ","b":false}]],[[{"w":"employed","b":false},{"s":" "},{"s":"X"}],[{"w":"unemployed","b":false}]],[]],[[[{"w":"vote","b":true}]],[[{"w":"vote","b":true}]],[],[]]]}]},{"unit":2,"title":"Global Challenges and Solutions","inputs":[{"n":1,"rows":[[[[{"w":"access","b":true}]],[[{"w":"access","b":false}]],[[{"w":"accessible","b":false},{"s":" "},{"s":"X"},{"s":" "},{"w":"inaccessible","b":false}]],[]],[[[{"w":"approach","b":true}]],[[{"w":"approach","b":false}]],[],[]],[[[{"w":"benefit","b":true}]],[[{"w":"benefit","b":false}]],[[{"w":"beneficial","b":false}]],[[{"w":"beneficially","b":false}]]],[[[{"w":"challenge","b":true}]],[[{"w":"challenge","b":false}]],[[{"w":"challenging","b":false}]],[[{"w":"challengingly","b":false}]]],[[[{"w":"climate","b":true}]],[],[],[]],[[[{"w":"damage","b":true}]],[[{"w":"damage","b":true}]],[[{"w":"Damaged","b":false},{"s":"/"},{"w":"damaging","b":false}]],[]],[[[{"w":"demand","b":true}]],[[{"w":"demand","b":false}]],[[{"w":"demanding","b":false}]],[]],[[[{"w":"development","b":false}]],[[{"w":"develop","b":true}]],[[{"w":"developed","b":false},{"s":" / "},{"w":"developing","b":false}]],[]],[[[{"w":"discussion","b":true}]],[[{"w":"discuss","b":false}]],[],[]],[[[{"w":"essence","b":false}]],[],[[{"w":"essential","b":true},{"s":" "},{"s":"X"},{"s":" "},{"w":"inessential","b":false}]],[[{"w":"essentially","b":false}]]],[[[{"w":"face","b":false}]],[[{"w":"face","b":true}]],[],[]],[[[{"w":"governance","b":true},{"s":" / "},{"w":"government","b":false}]],[[{"w":"govern","b":false}]],[],[]],[[[{"w":"individual","b":false}]],[],[[{"w":"individual","b":true}]],[[{"w":"individually","b":false}]]],[[[{"w":"knowledge","b":true}]],[[{"w":"know","b":false}]],[[{"w":"knowledgeable","b":false}]],[]],[[[{"w":"lack","b":true}]],[[{"w":"lack","b":false}]],[],[]],[[[{"w":"limit","b":false},{"s":" /"},{"w":"limitation","b":false}]],[[{"w":"limit","b":false}]],[[{"w":"limited","b":true},{"s":" "},{"s":"X"},{"s":" "},{"w":"unlimited","b":false}]],[]],[[[{"w":"local","b":false}]],[],[[{"w":"local","b":true}]],[[{"w":"locally","b":false}]]],[[[{"w":"percent","b":true}]],[],[],[]],[[[{"w":"promotion","b":false}]],[[{"w":"promote","b":true}]],[],[]],[[[{"w":"reference","b":false}]],[[{"w":"refer","b":true}]],[],[]],[[[{"w":"reliance","b":false}]],[[{"w":"rely","b":false}]],[[{"w":"reliable","b":true},{"s":" "},{"s":"X"},{"s":" "},{"w":"unreliable","b":false}]],[]],[[[{"w":"sensitivity","b":false},{"s":"/"},{"w":"insensitivity","b":false}]],[],[[{"w":"sensitive","b":true},{"s":"/"},{"w":"insensitive","b":false}]],[[{"w":"sensitively","b":false},{"s":"/"},{"w":"insensitively","b":false}]]],[[],[],[[{"w":"serious","b":true}]],[[{"w":"seriously","b":false}]]],[[],[[{"w":"suffer","b":true}]],[],[]],[[[{"w":"urgency","b":false}]],[],[[{"w":"urgent","b":true}]],[[{"w":"urgently","b":false}]]],[[[{"w":"value","b":false}]],[[{"w":"value","b":false}]],[[{"w":"valuable","b":true}]],[]],[[[{"w":"warning","b":false}]],[[{"w":"warn","b":true}]],[[{"w":"warning","b":false}]],[]]]},{"n":2,"rows":[[[[{"w":"absorption","b":false}]],[[{"w":"absorb","b":true}]],[[{"w":"absorbent","b":false}]],[]],[[[{"w":"allowance","b":false}]],[[{"w":"allow","b":true}]],[],[]],[[[{"w":"approach","b":true}]],[[{"w":"approach","b":false}]],[[{"w":"approachable","b":false},{"s":"/"},{"w":"unapproachable","b":false}]],[]],[[[{"w":"artificiality","b":false}]],[],[[{"w":"artificial","b":true}]],[[{"w":"artificially","b":false}]]],[[[{"w":"climate","b":true}]],[],[],[]],[[[{"w":"completion","b":false}]],[[{"w":"complete","b":false}]],[[{"w":"complete","b":false}]],[[{"w":"completely","b":true}]]],[[[{"w":"consideration","b":false}]],[[{"w":"consider","b":true}]],[[{"w":"considerable","b":false}]],[[{"w":"considerably","b":false}]]],[[[{"w":"crop","b":true}]],[[{"w":"crop","b":false}]],[],[]],[[[{"w":"effectiveness","b":false},{"s":" "},{"s":"X"},{"s":" "},{"w":"ineffectiveness","b":false}]],[],[[{"w":"effective","b":false},{"s":" "},{"s":"X"},{"s":" "},{"w":"ineffective","b":false}]],[[{"w":"effectively","b":true},{"s":" "},{"s":"X"},{"s":" "},{"w":"ineffectively","b":false}]]],[[[{"w":"efficiency","b":true},{"s":" "},{"s":"X"},{"s":" "},{"w":"inefficiency","b":false}]],[],[[{"w":"efficient","b":false},{"s":" "},{"s":"X"},{"s":" "},{"w":"inefficient","b":false}]],[[{"w":"efficiently","b":false},{"s":" "},{"s":"X"},{"s":" "},{"w":"inefficiently","b":false}]]],[[],[[{"w":"ensure","b":true}]],[],[]],[[[{"w":"feed","b":false}],[{"w":"food","b":false}]],[[{"w":"feed","b":true}]],[],[]],[[[{"w":"flood","b":true}]],[[{"w":"flood","b":false}]],[],[]],[[[{"w":"herb","b":true}]],[],[[{"w":"herbal","b":false}]],[]],[[[{"w":"investment","b":true}]],[[{"w":"invest","b":false}]],[],[]],[[[{"w":"involvement","b":false}]],[[{"w":"involve","b":true}]],[[{"w":"involved","b":false}]],[]],[[[{"w":"prediction","b":false},{"s":" / "},{"w":"predictability","b":false}]],[[{"w":"predict","b":false}]],[[{"w":"predictable","b":true},{"s":" "},{"s":"X"},{"s":" "},{"w":"unpredictable","b":false}]],[[{"w":"predictably","b":false}]]],[[[{"w":"prevention","b":false}]],[[{"w":"prevent","b":true}]],[[{"w":"preventable","b":false}]],[]],[[[{"w":"product","b":false},{"s":" / "},{"w":"production","b":false},{"s":" / "},{"w":"productivity","b":false},{"s":" /"}],[{"w":"producer","b":false}]],[[{"w":"produce","b":true}]],[[{"w":"productive","b":false}]],[[{"w":"productively","b":false}]]],[[[{"w":"provider","b":false},{"s":"/"},{"w":"provision","b":false}]],[[{"w":"provide","b":true}]],[],[]],[[[{"w":"recovery","b":false}]],[[{"w":"recover","b":true}]],[[{"w":"recovered","b":false}]],[]],[[[{"w":"reliability","b":false}]],[[{"w":"rely","b":false}]],[[{"w":"reliable","b":true}]],[[{"w":"reliably","b":false}]]],[[[{"w":"requirement","b":false}]],[[{"w":"require","b":true}]],[[{"w":"required","b":false}]],[]],[[[{"w":"supply","b":true},{"s":" / "},{"w":"supplier","b":false}]],[[{"w":"supply","b":false}]],[],[]]]},{"n":3,"rows":[[[],[],[[{"w":"approximate","b":false}]],[[{"w":"approximately","b":true}]]],[[[{"w":"consumption","b":false}],[{"w":"overconsumption","b":false}],[{"w":"consumer","b":false}]],[[{"w":"consume","b":true}]],[],[]],[[],[],[[{"w":"current","b":true}]],[[{"w":"currently","b":true}]]],[[[{"w":"demand","b":true}]],[[{"w":"demand","b":false}]],[],[]],[[[{"w":"drop","b":false}]],[[{"w":"drop","b":true}]],[],[]],[[[{"w":"forecast","b":true}]],[[{"w":"forecast","b":false}]],[],[]],[[[{"w":"ingredient","b":true}]],[],[],[]],[[],[],[[{"w":"major","b":true}]],[]],[[[{"w":"prediction","b":false}]],[[{"w":"predict","b":true}]],[[{"w":"predictable","b":false},{"s":" "},{"s":"X"}],[{"w":"unpredictable","b":false}]],[[{"w":"predictably","b":false},{"s":"/"},{"w":"unpredictably","b":false}]]],[[[{"w":"process","b":true}]],[],[],[]],[[],[[{"w":"to","b":true},{"s":" "},{"w":"raise","b":true}]],[],[]],[[],[],[[{"w":"rapid","b":true}]],[[{"w":"rapidly","b":false}]]],[[[{"w":"release","b":false}]],[[{"w":"release","b":true}]],[],[]],[[[{"w":"requirement","b":false}]],[[{"w":"require","b":true}]],[[{"w":"required","b":false}]],[]],[[],[[{"w":"remain","b":false}]],[[{"w":"remaining","b":true}]],[]],[[[{"w":"slaughter","b":false}]],[[{"w":"slaughter","b":false}]],[],[]],[[[{"w":"strictness","b":false}]],[],[[{"w":"strict","b":true}]],[[{"w":"strictly","b":false}]]],[[[{"w":"supply","b":false}]],[[{"w":"supply","b":true}]],[],[]],[[[{"w":"switch","b":false}]],[[{"w":"switch","b":true}]],[],[]],[[[{"w":"texture","b":false}]],[],[[{"w":"textural","b":false}]],[]],[[[{"w":"variety","b":false}]],[[{"w":"vary","b":false}]],[[{"w":"various","b":true}]],[]]]},{"n":4,"rows":[[[[{"w":"access","b":false}],[{"w":"accessibility","b":false}]],[[{"w":"access","b":true}]],[[{"w":"accessible","b":false}]],[]],[[[{"w":"allowance","b":false}]],[[{"w":"allow","b":true}]],[],[]],[[[{"w":"appearance","b":false}]],[[{"w":"appear","b":true}]],[],[]],[[[{"w":"assistance","b":false}]],[[{"w":"assist","b":true}]],[[{"w":"assisted","b":false}],[{"w":"assisting","b":false}]],[]],[[[{"w":"avoidance","b":false}]],[[{"w":"avoid","b":true}]],[[{"w":"avoidable","b":false}],[{"w":"unavoidable","b":false}]],[]],[[[{"w":"cultivation","b":false}]],[[{"w":"cultivate","b":true}]],[[{"w":"cultivated","b":false}]],[]],[[[{"w":"benefit","b":false}]],[[{"w":"benefit","b":true}]],[[{"w":"beneficial","b":false}]],[[{"w":"beneficially","b":false}]]],[[[{"w":"challenge","b":false}]],[[{"w":"challenge","b":true}]],[[{"w":"challenging","b":false}]],[]],[[[{"w":"difficulty","b":true}]],[],[[{"w":"difficult","b":false}]],[]],[[[{"w":"encouragement","b":false}]],[[{"w":"encourage","b":true}]],[[{"w":"encouraging","b":false}]],[[{"w":"encouragingly","b":false}]]],[[[{"w":"feature","b":true}]],[],[],[]],[[[{"w":"impact","b":false}]],[[{"w":"impact","b":true}]],[],[]],[[[{"w":"dependency","b":false},{"s":"/"},{"w":"independency","b":false}]],[[{"w":"depend","b":false}]],[[{"w":"dependent","b":false},{"s":"/ "},{"w":"independent","b":true}]],[[{"w":"dependently","b":false},{"s":"/"},{"w":"independently","b":false}]]],[[[{"w":"product","b":true},{"s":"/"},{"w":"production","b":false}]],[[{"w":"produce","b":false}]],[[{"w":"productive","b":false}]],[[{"w":"productively","b":false}]]],[[[{"w":"reduction","b":false}]],[[{"w":"reduce","b":true}]],[],[]],[[[{"w":"realization","b":false}]],[[{"w":"realize","b":true}]],[],[]],[[[{"w":"regular","b":false}]],[],[[{"w":"regular","b":true}]],[[{"w":"regularly","b":false}]]],[[[{"w":"reminder","b":false}]],[[{"w":"remind","b":true}]],[],[]],[[[{"w":"strength","b":true}]],[],[[{"w":"strong","b":false}]],[[{"w":"strongly","b":false}]]],[[],[],[[{"w":"universal","b":true}]],[]]]}]},{"unit":3,"title":"Sustainable Cities","inputs":[{"n":1,"rows":[[[[{"w":"achievement","b":false}],[{"w":"achiever","b":false}]],[[{"w":"achieve","b":true}]],[[{"w":"achievable","b":false}]],[]],[[[{"w":"adaptability","b":false}]],[[{"w":"adapt","b":true}]],[[{"w":"adaptable","b":false}]],[]],[[[{"w":"aim","b":true}]],[[{"w":"aim","b":false}]],[],[]],[[[{"w":"citizen","b":true}]],[],[],[]],[[[{"w":"decade","b":true}]],[],[],[]],[[[{"w":"disaster","b":true}]],[],[[{"w":"disastrous","b":false}]],[]],[[[{"w":"emergency","b":true}]],[],[],[]],[[[{"w":"feedback","b":true}]],[],[],[]],[[[{"w":"funding","b":true}]],[[{"w":"fund","b":false}]],[],[]],[[[{"w":"government","b":true}]],[[{"w":"govern","b":false}]],[[{"w":"governmental","b":false}]],[]],[[[{"w":"homelessness","b":true}]],[],[[{"w":"homeless","b":false}]],[]],[[[{"w":"investment","b":false}]],[[{"w":"invest","b":true}]],[],[]],[[[{"w":"involvement","b":false}]],[[{"w":"involve","b":true}]],[[{"w":"involved","b":false}]],[]],[[[{"w":"organisation","b":true}]],[[{"w":"organise","b":false}]],[[{"w":"organised","b":false}]],[]],[[],[[{"w":"overcome","b":true}]],[],[]],[[[{"w":"pollution","b":true}],[{"w":"polluter","b":false}]],[[{"w":"pollute","b":false}]],[[{"w":"polluted","b":false},{"s":"/"},{"w":"polluting","b":false}]],[]],[[[{"w":"progress","b":true}]],[[{"w":"progress","b":false}]],[[{"w":"progressive","b":false}]],[[{"w":"progressively","b":false}]]],[[[{"w":"promotion","b":false}]],[[{"w":"promote","b":true}]],[[{"w":"promoted","b":false}]],[]],[[[{"w":"recovery","b":false}]],[[{"w":"recover","b":true}]],[[{"w":"recovered","b":false}]],[]],[[[{"w":"resilience","b":true}]],[],[[{"w":"resilient","b":false}]],[]],[[[{"w":"refugee","b":true}]],[],[],[]],[[],[],[[{"w":"smart","b":true}]],[[{"w":"smartly","b":false}]]],[[[{"w":"survey","b":true}]],[[{"w":"survey","b":false}]],[],[]],[[[{"w":"technology","b":true}]],[],[[{"w":"technological","b":false}]],[[{"w":"technologically","b":false}]]],[[[{"w":"waste","b":true}]],[[{"w":"waste","b":false}]],[[{"w":"waste","b":false}]],[]]]},{"n":2,"rows":[[[[{"w":"Achievement","b":false},{"s":"/"},{"w":"achiever","b":false}]],[[{"w":"achieve","b":true}]],[[{"w":"achievable","b":false}]],[]],[[[{"w":"adoption","b":false}]],[[{"w":"adopt","b":true}]],[[{"w":"adopted","b":false}]],[]],[[[{"w":"benefit","b":true}]],[[{"w":"benefit","b":false}]],[[{"w":"beneficial","b":false}]],[[{"w":"beneficially","b":false}]]],[[[{"w":"comparison","b":true}]],[[{"w":"compare","b":false}]],[[{"w":"comparative","b":false}]],[[{"w":"comparatively","b":false}]]],[[[{"w":"delivery","b":false}]],[[{"w":"deliver","b":true}]],[[{"w":"deliverable","b":false}]],[]],[[[{"w":"development","b":true}]],[[{"w":"develop","b":false}]],[[{"w":"developing","b":false},{"s":" /"},{"w":"developed","b":false}],[{"s":"/"},{"w":"developmental","b":false}]],[[{"w":"developmentally","b":false}]]],[[[{"w":"environment","b":true}]],[],[[{"w":"environmental","b":false}]],[[{"w":"environmentally","b":false}]]],[[[{"w":"globalization","b":false}]],[[{"w":"globalize","b":false}]],[[{"w":"global","b":true}]],[[{"w":"globally","b":false}]]],[[[{"w":"goods","b":true}]],[],[],[]],[[[{"w":"protection","b":false}]],[[{"w":"protect","b":true}]],[[{"w":"protected","b":false},{"s":" / "},{"w":"protective","b":false}]],[[{"w":"protectively","b":false}]]],[[[{"w":"society","b":true}]],[[{"w":"socialize","b":false}]],[[{"w":"social","b":false},{"s":" /"},{"w":"societal","b":false}]],[[{"w":"socially","b":false}]]],[[[{"w":"support","b":false}]],[[{"w":"support","b":true}]],[[{"w":"supportive","b":false}]],[[{"w":"supportively","b":false}]]],[[[{"w":"transport","b":true}]],[[{"w":"transport","b":false}]],[[{"w":"transported","b":false}]],[]],[[[{"w":"vehicle","b":true}]],[],[[{"w":"vehicular","b":false}]],[]]]},{"n":3,"rows":[[[[{"w":"advancement","b":false}]],[[{"w":"advance","b":true}]],[[{"w":"advanced","b":false}]],[]],[[[{"w":"heat","b":true}]],[[{"w":"heat","b":false}]],[],[]],[[[{"w":"function","b":false}]],[[{"w":"function","b":false}]],[[{"w":"functional","b":true}]],[[{"w":"functionally","b":false}]]],[[],[],[[{"w":"initial","b":true}]],[[{"w":"initially","b":false}]]],[[[{"w":"persuasion","b":false}]],[[{"w":"persuade","b":true}]],[[{"w":"persuasive","b":false}]],[[{"w":"persuasively","b":false}]]],[[[{"w":"progress","b":true}]],[[{"w":"progress","b":false}]],[[{"w":"progressive","b":false}]],[[{"w":"progressively","b":false}]]],[[[{"w":"property","b":true}]],[],[],[]],[[[{"w":"purpose","b":true}]],[],[[{"w":"purposeful","b":false}]],[[{"w":"purposefully","b":false}]]],[[[{"w":"quality","b":true}]],[],[[{"w":"quality","b":false}]],[]],[[],[[{"w":"raise","b":true}]],[],[]],[[[{"w":"recognition","b":false}]],[[{"w":"recognize","b":true}]],[],[]],[[],[[{"w":"recycle","b":false}]],[[{"w":"recycled","b":true}]],[]],[[[{"w":"resource","b":true}]],[],[[{"w":"resourceful","b":false}]],[[{"w":"resourcefully","b":false}]]],[[[{"w":"value","b":true}]],[[{"w":"value","b":false}]],[[{"w":"valuable","b":false}],[{"w":"invaluable","b":false}]],[]],[[[{"w":"waste","b":true}]],[[{"w":"waste","b":false}]],[[{"w":"wasteful","b":false}]],[]]]},{"n":4,"rows":[[[],[[{"w":"affect","b":true}]],[[{"w":"affected","b":false}]],[]],[[[{"w":"bin","b":true}]],[[{"w":"bin","b":false}]],[],[]],[[[{"w":"charity","b":true}]],[],[[{"w":"charitable","b":false}]],[[{"w":"charitably","b":false}]]],[[[{"w":"contribution","b":false}],[{"w":"contributor","b":false}]],[[{"w":"contribute","b":true}]],[],[]],[[[{"w":"dairy","b":false}]],[],[[{"w":"dairy","b":true}]],[]],[[[{"w":"delivery","b":false}]],[[{"w":"deliver","b":true}]],[],[]],[[[{"w":"donation","b":false}]],[[{"w":"donate","b":true}]],[],[]],[[[{"w":"effect","b":true}]],[],[[{"w":"effective","b":false}]],[[{"w":"effectively","b":false}]]],[[[{"w":"environment","b":true}]],[],[[{"w":"environmental","b":false}]],[[{"w":"environmentally","b":false}]]],[[[{"w":"fertiliser","b":true}]],[[{"w":"fertilise","b":false}]],[],[]],[[[{"w":"hunger","b":true}]],[],[[{"w":"hungry","b":false}]],[[{"w":"hungrily","b":false}]]],[[[{"w":"intention","b":false}]],[[{"w":"intend","b":false}]],[[{"w":"intentional","b":false}]],[[{"w":"intentionally","b":true}]]],[[[{"w":"landfill","b":true}]],[],[],[]],[[[{"w":"mark","b":true}]],[[{"w":"mark","b":false}]],[],[]],[[[{"w":"pile","b":true}]],[[{"w":"pile","b":false}]],[],[]],[[[{"w":"processing","b":true}]],[[{"w":"process","b":false}]],[[{"w":"processed","b":false}]],[]],[[[{"w":"production","b":true}],[{"w":"product","b":false}]],[[{"w":"produce","b":false}]],[[{"w":"productive","b":false}]],[[{"w":"productively","b":false}]]],[[[{"w":"rejection","b":false}]],[[{"w":"reject","b":true}]],[],[]],[[[{"w":"release","b":false}]],[[{"w":"release","b":true}]],[],[]],[[[{"w":"seriousness","b":false}]],[],[[{"w":"serious","b":true}]],[[{"w":"seriously","b":false}]]],[[[{"w":"solution","b":false}]],[[{"w":"solve","b":true}]],[[{"w":"solvable","b":false}]],[]],[[[{"w":"spoilage","b":false}]],[[{"w":"spoil","b":true}]],[[{"w":"spoiled","b":false}]],[]],[[],[[{"w":"store","b":true}]],[],[]],[[[{"w":"surface","b":true}]],[],[],[]],[[[{"w":"tonne","b":true}]],[],[],[]]]}]}];
+const STORE_KEY = 'wf_records_v1';
+
+function loadRecords() { try { return JSON.parse(localStorage.getItem(STORE_KEY)) || {}; } catch (e) { return {}; } }
+function saveRecords(r) { try { localStorage.setItem(STORE_KEY, JSON.stringify(r)); return true; } catch (e) { alert('Kayıt yapılamadı: tarayıcı depolamasına erişilemiyor.'); return false; } }
+const norm = s => s.trim().toLowerCase();
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const app = document.getElementById('app');
+const header = '<h1>ABOVE AND BEYOND (Level 2) – 2.1</h1><h2>WORD FORMATION LIST</h2>';
+
+function fmtDate(iso) {
+  const d = new Date(iso);
+  return d.toLocaleDateString('tr-TR', { day: '2-digit', month: 'long', year: 'numeric' }) + ' ' +
+         d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+}
+
+function route() {
+  const h = location.hash.replace('#', '');
+  const m = h.match(/^u(\d+)(?:i(\d+))?$/);
+  if (!m) return home();
+  const U = DATA.find(u => u.unit == m[1]);
+  if (!U) return home();
+  if (!m[2]) return unitPage(U);
+  const I = U.inputs.find(i => i.n == m[2]);
+  if (!I) return unitPage(U);
+  inputPage(U, I);
+}
+window.addEventListener('hashchange', route);
+
+function home() {
+  const recs = loadRecords();
+  app.innerHTML = header + '<div class="sub">Ünite seç</div><div class="btns">' +
+    DATA.map(U => {
+      const n = U.inputs.reduce((a, I) => a + (recs['u' + U.unit + 'i' + I.n] || []).length, 0);
+      return `<button class="btn" onclick="location.hash='u${U.unit}'">UNIT ${U.unit}: ${esc(U.title)}<small>${U.inputs.length} input · ${n} kayıt</small></button>`;
+    }).join('') + '</div>' +
+    `<div class="tools"><button onclick="exportRecs()">Kayıtları yedekle (indir)</button> · <button onclick="document.getElementById('importFile').click()">Yedekten geri yükle</button></div>`;
+}
+
+function unitPage(U) {
+  const recs = loadRecords();
+  app.innerHTML = header + `<div class="sub">UNIT ${U.unit}: ${esc(U.title)}</div>` +
+    `<div class="crumbs"><a onclick="location.hash=''">← Üniteler</a></div><div class="btns">` +
+    U.inputs.map(I => {
+      const list = recs['u' + U.unit + 'i' + I.n] || [];
+      const last = list[list.length - 1];
+      const info = last ? `Son: ${fmtDate(last.date)} · ${last.correct}/${last.total} doğru` : 'Henüz kayıt yok';
+      return `<button class="btn" onclick="location.hash='u${U.unit}i${I.n}'">Input ${I.n}<small>${info}</small></button>`;
+    }).join('') + '</div>';
+}
+
+let fields = []; // {el, answer, wrong:boolean, attempts:[], done:boolean}
+
+function inputPage(U, I) {
+  const key = 'u' + U.unit + 'i' + I.n;
+  fields = [];
+  let html = header + `<div class="sub">UNIT ${U.unit}: ${esc(U.title)} — Input ${I.n}</div>` +
+    `<div class="crumbs"><a onclick="location.hash=''">Üniteler</a> › <a onclick="location.hash='u${U.unit}'">Unit ${U.unit}</a> › Input ${I.n}</div>` +
+    '<table class="wf"><thead><tr><th>Noun</th><th>Verb</th><th>Adjective</th><th>Adverb</th></tr></thead><tbody>';
+  let idx = 0;
+  for (const row of I.rows) {
+    html += '<tr>';
+    for (const cell of row) {
+      html += '<td>';
+      for (const line of cell) {
+        html += '<div class="ln">';
+        for (const t of line) {
+          if (t.s !== undefined) { if (t.s.trim()) html += `<span class="sep">${esc(t.s.trim())}</span>`; }
+          else if (t.b) html += `<b>${esc(t.w)}</b>`;
+          else { html += `<input class="w" data-i="${idx}" autocomplete="off" autocapitalize="off" spellcheck="false">`; fields.push({ answer: t.w }); idx++; }
+        }
+        html += '</div>';
+      }
+      html += '</td>';
+    }
+    html += '</tr>';
+  }
+  html += '</tbody></table>' +
+    `<div class="bar"><button class="primary" id="saveBtn">Kaydet</button><button class="ghost" id="resetBtn">Temizle</button><span class="stat" id="stat"></span><span class="msg" id="msg"></span></div>` +
+    `<div class="hist"><h3>Geçmiş kayıtlar — Input ${I.n}</h3><div id="histList"></div></div>`;
+  app.innerHTML = html;
+
+  document.querySelectorAll('input.w').forEach(el => {
+    const f = fields[+el.dataset.i];
+    Object.assign(f, { el, wrong: false, attempts: [], done: false });
+    el.addEventListener('input', () => check(f, false));
+    el.addEventListener('blur', () => check(f, true));
+    el.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); check(f, true); focusNext(+el.dataset.i); } });
+  });
+  document.getElementById('saveBtn').onclick = () => saveRun(key);
+  document.getElementById('resetBtn').onclick = () => { if (confirm('Tablo temizlensin mi? (Kayıtlı geçmiş silinmez)')) inputPage(U, I); };
+  updateStat();
+  renderHistory(key);
+  window.scrollTo(0, 0);
+}
+
+function check(f, final) {
+  if (f.done) return;
+  const v = norm(f.el.value), a = norm(f.answer);
+  const wasBad = f.el.classList.contains('bad');
+  f.el.classList.remove('ok', 'bad');
+  const pushBad = () => { if (f.lastBad && f.attempts[f.attempts.length - 1] !== f.lastBad) f.attempts.push(f.lastBad); f.lastBad = null; };
+  if (!v) { if (wasBad) pushBad(); updateStat(); return; }
+  if (v === a) {
+    pushBad();
+    f.done = true; f.el.classList.add('ok'); f.el.readOnly = true; f.el.value = f.answer;
+    focusNext(+f.el.dataset.i);
+  } else if (!a.startsWith(v) || final) {
+    f.el.classList.add('bad');
+    f.wrong = true;
+    f.lastBad = f.el.value.trim();
+    if (final) pushBad();
+  } else if (wasBad) pushBad();
+  updateStat();
+}
+
+function focusNext(i) {
+  for (let j = i + 1; j < fields.length; j++) if (!fields[j].done) { fields[j].el.focus(); return; }
+}
+
+function summary() {
+  let correct = 0, corrected = 0, wrong = 0, empty = 0;
+  const items = fields.map(f => {
+    let st;
+    if (f.done && !f.wrong) { st = 'correct'; correct++; }
+    else if (f.done && f.wrong) { st = 'corrected'; corrected++; }
+    else if (f.wrong || norm(f.el.value)) { st = 'wrong'; wrong++; if (f.lastBad && f.attempts[f.attempts.length-1] !== f.lastBad) f.attempts.push(f.lastBad); else if (norm(f.el.value) && f.attempts[f.attempts.length-1] !== f.el.value.trim()) f.attempts.push(f.el.value.trim()); }
+    else { st = 'empty'; empty++; }
+    return { answer: f.answer, status: st, attempts: f.attempts.slice() };
+  });
+  return { correct, corrected, wrong, empty, total: fields.length, items };
+}
+
+function updateStat() {
+  const done = fields.filter(f => f.done).length;
+  const el = document.getElementById('stat');
+  if (el) el.textContent = `${done} / ${fields.length} tamamlandı`;
+}
+
+function saveRun(key) {
+  const s = summary();
+  const recs = loadRecords();
+  (recs[key] = recs[key] || []).push({ date: new Date().toISOString(), ...s });
+  if (saveRecords(recs)) {
+    document.getElementById('msg').textContent = `Kaydedildi (${fmtDate(new Date().toISOString())}).`;
+    renderHistory(key);
+  }
+}
+
+function renderHistory(key) {
+  const list = (loadRecords()[key] || []).slice().reverse();
+  const box = document.getElementById('histList');
+  if (!list.length) { box.innerHTML = '<div class="empty">Bu input için henüz kayıt yok.</div>'; return; }
+  box.innerHTML = list.map((r, k) => {
+    const bad = r.items.filter(it => it.status === 'wrong' || it.status === 'corrected');
+    const empties = r.items.filter(it => it.status === 'empty').map(it => esc(it.answer));
+    const rows = bad.map(it => {
+      const lbl = { corrected: '<span class="g">Sonradan düzeltildi</span>', wrong: '<span class="r">Yanlış</span>', empty: '<span class="e">Boş</span>' }[it.status];
+      return `<tr><td><b>${esc(it.answer)}</b></td><td>${lbl}</td><td>${it.attempts.map(esc).join(', ') || '—'}</td></tr>`;
+    }).join('');
+    return `<details class="rec"><summary>${fmtDate(r.date)} — <span class="g">${r.correct} doğru</span> · <span class="r">${r.wrong + r.corrected} yanlış</span>${r.corrected ? ` (${r.corrected}'i sonradan düzeltildi)` : ''} · <span class="e">${r.empty} boş</span> / ${r.total}</summary>` +
+      `<div class="body">${bad.length ? `<table><tr><th>Doğru cevap</th><th>Durum</th><th>Senin yazdıkların</th></tr>${rows}</table>` : (r.correct ? 'Yanlış yok.' : '')}` +
+      (empties.length ? `<div class="e" style="margin-top:8px"><b>Boş bırakılanlar:</b> ${empties.join(', ')}</div>` : '') +
+      `<div style="margin-top:8px"><button class="ghost" style="padding:4px 10px;font-size:13px" onclick="delRec('${key}', ${list.length - 1 - k})">Bu kaydı sil</button></div></div></details>`;
+  }).join('');
+}
+
+function delRec(key, i) {
+  if (!confirm('Bu kayıt silinsin mi?')) return;
+  const recs = loadRecords(); recs[key].splice(i, 1); saveRecords(recs); renderHistory(key);
+}
+
+function exportRecs() {
+  const blob = new Blob([JSON.stringify(loadRecords(), null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'word-formation-kayitlar-' + new Date().toISOString().slice(0, 10) + '.json';
+  a.click();
+}
+document.getElementById('importFile').addEventListener('change', e => {
+  const file = e.target.files[0]; if (!file) return;
+  file.text().then(t => {
+    try {
+      const inc = JSON.parse(t), cur = loadRecords();
+      for (const k in inc) {
+        const seen = new Set((cur[k] || []).map(r => r.date));
+        cur[k] = (cur[k] || []).concat(inc[k].filter(r => !seen.has(r.date))).sort((a, b) => a.date.localeCompare(b.date));
+      }
+      saveRecords(cur); alert('Kayıtlar geri yüklendi.'); route();
+    } catch (err) { alert('Dosya okunamadı.'); }
+  });
+  e.target.value = '';
+});
+
+route();
+</script>
+</body>
+</html>
