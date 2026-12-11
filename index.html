@@ -153,7 +153,7 @@ function check(f, final) {
   if (v === a) {
     f.done = true; f.el.classList.add('ok'); f.el.readOnly = true; f.el.value = f.answer;
     focusNext(+f.el.dataset.i);
-  } else if (!a.startsWith(v) || final) {
+  } else if (final) {
     f.el.classList.add('bad');
     if (final) {
       f.wrong = true;
