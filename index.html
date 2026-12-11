@@ -148,20 +148,19 @@ function inputPage(U, I) {
 function check(f, final) {
   if (f.done) return;
   const v = norm(f.el.value), a = norm(f.answer);
-  const wasBad = f.el.classList.contains('bad');
   f.el.classList.remove('ok', 'bad');
-  const pushBad = () => { if (f.lastBad && f.attempts[f.attempts.length - 1] !== f.lastBad) f.attempts.push(f.lastBad); f.lastBad = null; };
-  if (!v) { if (wasBad) pushBad(); updateStat(); return; }
+  if (!v) { updateStat(); return; }
   if (v === a) {
-    pushBad();
     f.done = true; f.el.classList.add('ok'); f.el.readOnly = true; f.el.value = f.answer;
     focusNext(+f.el.dataset.i);
   } else if (!a.startsWith(v) || final) {
     f.el.classList.add('bad');
-    f.wrong = true;
-    f.lastBad = f.el.value.trim();
-    if (final) pushBad();
-  } else if (wasBad) pushBad();
+    if (final) {
+      f.wrong = true;
+      const val = f.el.value.trim();
+      if (f.attempts[f.attempts.length - 1] !== val) f.attempts.push(val);
+    }
+  }
   updateStat();
 }
 
@@ -175,7 +174,7 @@ function summary() {
     let st;
     if (f.done && !f.wrong) { st = 'correct'; correct++; }
     else if (f.done && f.wrong) { st = 'corrected'; corrected++; }
-    else if (f.wrong || norm(f.el.value)) { st = 'wrong'; wrong++; if (f.lastBad && f.attempts[f.attempts.length-1] !== f.lastBad) f.attempts.push(f.lastBad); else if (norm(f.el.value) && f.attempts[f.attempts.length-1] !== f.el.value.trim()) f.attempts.push(f.el.value.trim()); }
+    else if (f.wrong || norm(f.el.value)) { st = 'wrong'; wrong++; if (norm(f.el.value) && f.attempts[f.attempts.length-1] !== f.el.value.trim()) f.attempts.push(f.el.value.trim()); }
     else { st = 'empty'; empty++; }
     return { answer: f.answer, status: st, attempts: f.attempts.slice() };
   });
