@@ -27,6 +27,8 @@
   input.w:focus { border-color: #555; }
   input.w.ok { background: #e3f6e3; border-color: #2e8b3a; color: #1d6b28; font-weight: 700; }
   input.w.bad { background: #fde6e6; border-color: #c62828; color: #b71c1c; }
+  .hint { flex-basis: 100%; font-size: 13px; color: #1d6b28; }
+  .hint b { font-weight: 700; }
   .bar { display: flex; gap: 12px; align-items: center; margin-top: 16px; flex-wrap: wrap; }
   .primary { background: #111; color: #fff; border: 1px solid #111; padding: 10px 22px; font: inherit; font-size: 15px; cursor: pointer; border-radius: 4px; }
   .ghost { background: #fff; color: #111; border: 1px solid #111; padding: 10px 16px; font: inherit; font-size: 15px; cursor: pointer; border-radius: 4px; }
@@ -133,8 +135,8 @@ function inputPage(U, I) {
 
   document.querySelectorAll('input.w').forEach(el => {
     const f = fields[+el.dataset.i];
-    Object.assign(f, { el, wrong: false, attempts: [], done: false });
-    el.addEventListener('input', () => check(f, false));
+    Object.assign(f, { el, wrong: false, attempts: [], done: false, misses: 0, committed: false, revealed: false });
+    el.addEventListener('input', () => { f.committed = false; check(f, false); });
     el.addEventListener('blur', () => check(f, true));
     el.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); check(f, true); focusNext(+el.dataset.i); } });
   });
@@ -155,10 +157,18 @@ function check(f, final) {
     focusNext(+f.el.dataset.i);
   } else if (final) {
     f.el.classList.add('bad');
-    if (final) {
+    if (!f.committed) {
+      f.committed = true;
       f.wrong = true;
-      const val = f.el.value.trim();
-      if (f.attempts[f.attempts.length - 1] !== val) f.attempts.push(val);
+      f.misses++;
+      f.attempts.push(f.el.value.trim());
+      if (f.misses >= 2 && !f.revealed) {
+        f.revealed = true;
+        const h = document.createElement('span');
+        h.className = 'hint';
+        h.innerHTML = 'Doğrusu: <b>' + esc(f.answer) + '</b>';
+        f.el.insertAdjacentElement('afterend', h);
+      }
     }
   }
   updateStat();
@@ -176,7 +186,7 @@ function summary() {
     else if (f.done && f.wrong) { st = 'corrected'; corrected++; }
     else if (f.wrong || norm(f.el.value)) { st = 'wrong'; wrong++; if (norm(f.el.value) && f.attempts[f.attempts.length-1] !== f.el.value.trim()) f.attempts.push(f.el.value.trim()); }
     else { st = 'empty'; empty++; }
-    return { answer: f.answer, status: st, attempts: f.attempts.slice() };
+    return { answer: f.answer, status: st, attempts: f.attempts.slice(), revealed: f.revealed };
   });
   return { correct, corrected, wrong, empty, total: fields.length, items };
 }
@@ -206,7 +216,7 @@ function renderHistory(key) {
     const empties = r.items.filter(it => it.status === 'empty').map(it => esc(it.answer));
     const rows = bad.map(it => {
       const lbl = { corrected: '<span class="g">Sonradan düzeltildi</span>', wrong: '<span class="r">Yanlış</span>', empty: '<span class="e">Boş</span>' }[it.status];
-      return `<tr><td><b>${esc(it.answer)}</b></td><td>${lbl}</td><td>${it.attempts.map(esc).join(', ') || '—'}</td></tr>`;
+      return `<tr><td><b>${esc(it.answer)}</b></td><td>${lbl}${it.revealed ? ' <span class="e">(cevap gösterildi)</span>' : ''}</td><td>${it.attempts.map(esc).join(', ') || '—'}</td></tr>`;
     }).join('');
     return `<details class="rec"><summary>${fmtDate(r.date)} — <span class="g">${r.correct} doğru</span> · <span class="r">${r.wrong + r.corrected} yanlış</span>${r.corrected ? ` (${r.corrected}'i sonradan düzeltildi)` : ''} · <span class="e">${r.empty} boş</span> / ${r.total}</summary>` +
       `<div class="body">${bad.length ? `<table><tr><th>Doğru cevap</th><th>Durum</th><th>Senin yazdıkların</th></tr>${rows}</table>` : (r.correct ? 'Yanlış yok.' : '')}` +
