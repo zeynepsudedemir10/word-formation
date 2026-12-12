@@ -97,7 +97,7 @@ function unitPage(U) {
     U.inputs.map(I => {
       const list = recs['u' + U.unit + 'i' + I.n] || [];
       const last = list[list.length - 1];
-      const info = last ? `Son: ${fmtDate(last.date)} · ${last.correct}/${last.total} doğru` : 'Henüz kayıt yok';
+      const info = last ? `Son: ${fmtDate(last.date)} · ${last.correct + (last.corrected || 0)}/${last.total} doğru` : 'Henüz kayıt yok';
       return `<button class="btn" onclick="location.hash='u${U.unit}i${I.n}'">Input ${I.n}<small>${info}</small></button>`;
     }).join('') + '</div>';
 }
@@ -218,7 +218,7 @@ function renderHistory(key) {
       const lbl = { corrected: '<span class="g">Sonradan düzeltildi</span>', wrong: '<span class="r">Yanlış</span>', empty: '<span class="e">Boş</span>' }[it.status];
       return `<tr><td><b>${esc(it.answer)}</b></td><td>${lbl}${it.revealed ? ' <span class="e">(cevap gösterildi)</span>' : ''}</td><td>${it.attempts.map(esc).join(', ') || '—'}</td></tr>`;
     }).join('');
-    return `<details class="rec"><summary>${fmtDate(r.date)} — <span class="g">${r.correct} doğru</span> · <span class="r">${r.wrong + r.corrected} yanlış</span>${r.corrected ? ` (${r.corrected}'i sonradan düzeltildi)` : ''} · <span class="e">${r.empty} boş</span> / ${r.total}</summary>` +
+    return `<details class="rec"><summary>${fmtDate(r.date)} — <span class="g">${r.correct + r.corrected} doğru</span>${r.corrected ? ` (${r.corrected} tanesi sonradan düzeltildi)` : ''} · <span class="r">${r.wrong} yanlış</span> · <span class="e">${r.empty} boş</span> / ${r.total}</summary>` +
       `<div class="body">${bad.length ? `<table><tr><th>Doğru cevap</th><th>Durum</th><th>Senin yazdıkların</th></tr>${rows}</table>` : (r.correct ? 'Yanlış yok.' : '')}` +
       (empties.length ? `<div class="e" style="margin-top:8px"><b>Boş bırakılanlar:</b> ${empties.join(', ')}</div>` : '') +
       `<div style="margin-top:8px"><button class="ghost" style="padding:4px 10px;font-size:13px" onclick="delRec('${key}', ${list.length - 1 - k})">Bu kaydı sil</button></div></div></details>`;
