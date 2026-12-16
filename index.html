@@ -42,8 +42,9 @@
   .g { color: #1d6b28; font-weight: 700; } .r { color: #b71c1c; font-weight: 700; } .e { color: #777; }
   .rec table { border-collapse: collapse; margin-top: 6px; }
   .rec td, .rec th { border: 1px solid #ddd; padding: 3px 8px; text-align: left; }
-  .tools { text-align: center; margin-top: 36px; font-size: 13px; color: #666; }
-  .tools button { background: none; border: none; text-decoration: underline; color: #666; cursor: pointer; font: inherit; }
+  .tools { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 32px; }
+  .tools .info { flex-basis: 100%; text-align: center; font-size: 13px; color: #666; }
+  .remind { max-width: 420px; margin: 0 auto 18px; border: 1px solid #c62828; background: #fdf3f3; color: #7a1a1a; border-radius: 4px; padding: 10px 12px; font-size: 14px; }
   .empty { color: #777; font-size: 14px; }
 </style>
 </head>
@@ -87,7 +88,18 @@ function home() {
       const n = U.inputs.reduce((a, I) => a + (recs['u' + U.unit + 'i' + I.n] || []).length, 0);
       return `<button class="btn" onclick="location.hash='u${U.unit}'">UNIT ${U.unit}: ${esc(U.title)}<small>${U.inputs.length} input · ${n} kayıt</small></button>`;
     }).join('') + '</div>' +
-    `<div class="tools"><button onclick="exportRecs()">Kayıtları yedekle (indir)</button> · <button onclick="document.getElementById('importFile').click()">Yedekten geri yükle</button></div>`;
+    `<div class="tools"><button class="ghost" onclick="exportRecs()">Kayıtları yedekle (indir)</button><button class="ghost" onclick="document.getElementById('importFile').click()">Yedekten geri yükle</button><div class="info">${lastBackupText()}</div></div>`;
+  if (backupDue()) app.querySelector('.sub').insertAdjacentHTML('afterend', '<div class="remind"><b>Yedek almayı unutma!</b> Son yedeğin üzerinden 7 günden fazla geçti ya da hiç yedek almadın. Aşağıdaki "Kayıtları yedekle" butonuna bas.</div>');
+}
+
+const BACKUP_KEY = 'wf_last_backup';
+function lastBackup() { try { return localStorage.getItem(BACKUP_KEY); } catch (e) { return null; } }
+function lastBackupText() { const b = lastBackup(); return b ? 'Son yedek: ' + fmtDate(b) : 'Henüz yedek alınmadı.'; }
+function backupDue() {
+  const recs = loadRecords();
+  if (!Object.values(recs).some(l => l && l.length)) return false;
+  const b = lastBackup();
+  return !b || (Date.now() - new Date(b).getTime()) > 7 * 24 * 3600 * 1000;
 }
 
 function unitPage(U) {
@@ -202,7 +214,7 @@ function saveRun(key) {
   const recs = loadRecords();
   (recs[key] = recs[key] || []).push({ date: new Date().toISOString(), ...s });
   if (saveRecords(recs)) {
-    document.getElementById('msg').textContent = `Kaydedildi (${fmtDate(new Date().toISOString())}).`;
+    document.getElementById('msg').textContent = `Kaydedildi (${fmtDate(new Date().toISOString())}).` + (backupDue() ? ' Yedek almayı unutma (ana sayfa).' : '');
     renderHistory(key);
   }
 }
@@ -236,6 +248,8 @@ function exportRecs() {
   a.href = URL.createObjectURL(blob);
   a.download = 'word-formation-kayitlar-' + new Date().toISOString().slice(0, 10) + '.json';
   a.click();
+  try { localStorage.setItem(BACKUP_KEY, new Date().toISOString()); } catch (e) {}
+  if (!location.hash) home();
 }
 document.getElementById('importFile').addEventListener('change', e => {
   const file = e.target.files[0]; if (!file) return;
