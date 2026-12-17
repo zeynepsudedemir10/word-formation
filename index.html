@@ -125,8 +125,8 @@ function home() {
   const recs = loadRecords();
   const n = BOOKS.reduce((a, B) => a + countRecs(recs, B), 0);
   app.innerHTML = homeHeader + '<div class="sub">Bölüm seç</div><div class="btns">' +
-    `<button class="btn" onclick="location.hash='wf'">Word Formation<small>${BOOKS.map(B => B.name).join(' · ')} · ${n} kayıt</small></button>` +
     `<button class="btn" onclick="location.hash='voc'">Vocabulary<small>${VOCAB.map(V => V.name).join(' · ')} · ${countVoc(recs)} kayıt</small></button>` +
+    `<button class="btn" onclick="location.hash='wf'">Word Formation<small>${BOOKS.map(B => B.name).join(' · ')} · ${n} kayıt</small></button>` +
     '</div>' +
     `<div class="tools"><button class="ghost" onclick="exportRecs()">Kayıtları yedekle (indir)</button><button class="ghost" onclick="document.getElementById('importFile').click()">Yedekten geri yükle</button><div class="info">${lastBackupText()}</div></div>`;
   if (backupDue()) app.querySelector('.sub').insertAdjacentHTML('afterend', '<div class="remind"><b>Yedek almayı unutma!</b> Son yedeğin üzerinden 7 günden fazla geçti ya da hiç yedek almadın. Aşağıdaki "Kayıtları yedekle" butonuna bas.</div>');
