@@ -13,6 +13,8 @@
   .sub { text-align: center; margin-bottom: 24px; font-weight: 700; }
   .crumbs { font-size: 14px; margin-bottom: 18px; }
   .crumbs a { color: #111; cursor: pointer; text-decoration: underline; }
+  .back { background: #fff; border: 1px solid #111; border-radius: 4px; padding: 6px 14px; font: inherit; font-size: 14px; cursor: pointer; margin-bottom: 12px; }
+  .back:hover { background: #f3f3f3; }
   .btns { display: flex; flex-direction: column; gap: 10px; max-width: 420px; margin: 0 auto; }
   .btn { background: #fff; border: 1px solid #111; padding: 12px 16px; font: inherit; font-size: 16px; cursor: pointer; text-align: left; border-radius: 4px; }
   .btn:hover { background: #f3f3f3; }
@@ -66,6 +68,7 @@ const app = document.getElementById('app');
 const homeHeader = '<h1>İNGİLİZCE ÇALIŞMA</h1>';
 const bookHeader = B => `<h1>${esc(B.h1)}</h1><h2>WORD FORMATION LIST</h2>`;
 const recKey = (B, U, I) => B.prefix + 'u' + U.unit + 'i' + I.n;
+const backBtn = h => `<button class="back" onclick="location.hash='${h}'">← Geri</button>`;
 
 function fmtDate(iso) {
   const d = new Date(iso);
@@ -107,7 +110,7 @@ function home() {
 
 function wfPage() {
   const recs = loadRecords();
-  app.innerHTML = homeHeader + '<div class="sub">Word Formation</div>' +
+  app.innerHTML = homeHeader + '<div class="sub">Word Formation</div>' + backBtn('') +
     `<div class="crumbs"><a onclick="location.hash=''">← Ana sayfa</a></div><div class="btns">` +
     BOOKS.map(B => `<button class="btn" onclick="location.hash='${B.id}'">${esc(B.name)}<small>${esc(B.h1)} · ${countRecs(recs, B)} kayıt</small></button>`).join('') +
     '</div>';
@@ -115,7 +118,7 @@ function wfPage() {
 
 function bookPage(B) {
   const recs = loadRecords();
-  app.innerHTML = bookHeader(B) + '<div class="sub">Ünite seç</div>' +
+  app.innerHTML = bookHeader(B) + '<div class="sub">Ünite seç</div>' + backBtn('wf') +
     `<div class="crumbs"><a onclick="location.hash=''">Ana sayfa</a> › <a onclick="location.hash='wf'">Word Formation</a> › ${esc(B.name)}</div><div class="btns">` +
     B.units.map(U => {
       const n = U.inputs.reduce((a, I) => a + (recs[recKey(B, U, I)] || []).length, 0);
@@ -135,7 +138,7 @@ function backupDue() {
 
 function unitPage(B, U) {
   const recs = loadRecords();
-  app.innerHTML = bookHeader(B) + `<div class="sub">UNIT ${U.unit}: ${esc(U.title)}</div>` +
+  app.innerHTML = bookHeader(B) + `<div class="sub">UNIT ${U.unit}: ${esc(U.title)}</div>` + backBtn(B.id) +
     `<div class="crumbs"><a onclick="location.hash=''">Ana sayfa</a> › <a onclick="location.hash='wf'">Word Formation</a> › <a onclick="location.hash='${B.id}'">${esc(B.name)}</a> › Unit ${U.unit}</div><div class="btns">` +
     U.inputs.map(I => {
       const list = recs[recKey(B, U, I)] || [];
@@ -150,7 +153,7 @@ let fields = []; // {el, answer, wrong:boolean, attempts:[], done:boolean}
 function inputPage(B, U, I) {
   const key = recKey(B, U, I);
   fields = [];
-  let html = bookHeader(B) + `<div class="sub">UNIT ${U.unit}: ${esc(U.title)} — Input ${I.n}</div>` +
+  let html = bookHeader(B) + `<div class="sub">UNIT ${U.unit}: ${esc(U.title)} — Input ${I.n}</div>` + backBtn(`${B.id}-u${U.unit}`) +
     `<div class="crumbs"><a onclick="location.hash=''">Ana sayfa</a> › <a onclick="location.hash='wf'">Word Formation</a> › <a onclick="location.hash='${B.id}'">${esc(B.name)}</a> › <a onclick="location.hash='${B.id}-u${U.unit}'">Unit ${U.unit}</a> › Input ${I.n}</div>` +
     '<table class="wf"><thead><tr><th>Noun</th><th>Verb</th><th>Adjective</th><th>Adverb</th></tr></thead><tbody>';
   let idx = 0;
