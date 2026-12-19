@@ -47,6 +47,29 @@
   .g { color: #1d6b28; font-weight: 700; } .r { color: #b71c1c; font-weight: 700; } .e { color: #777; }
   .rec table { border-collapse: collapse; margin-top: 6px; }
   .rec td, .rec th { border: 1px solid #ddd; padding: 3px 8px; text-align: left; }
+  /* Renkler: Vocabulary = mavi, Word Formation = turuncu (göz yormayan pastel tonlar) */
+  #app { --c: #3b6ea5; --c-dark: #234a75; --c-soft: #edf4fb; --c-line: #a9c6e4; }
+  #app[data-theme="wf"] { --c: #c9772f; --c-dark: #8a4b16; --c-soft: #fdf3e9; --c-line: #e8bf98; }
+  h1 { color: var(--c-dark, #111); }
+  #app[data-theme="home"] h1 { color: #2f3a45; }
+  .sub { color: #4a5560; }
+  .btn { background: var(--c-soft); border-color: var(--c-line); color: var(--c-dark); transition: background .15s, border-color .15s; }
+  .btn:hover { background: #fff; border-color: var(--c); }
+  .btn small { color: #6b7680; }
+  .back { border-color: var(--c-line); color: var(--c-dark); }
+  .back:hover { background: var(--c-soft); }
+  .crumbs a { color: var(--c-dark); }
+  .primary { background: var(--c); border-color: var(--c); }
+  .primary:hover { background: var(--c-dark); }
+  .ghost { border-color: var(--c-line); color: var(--c-dark); }
+  .ghost:hover { background: var(--c-soft); }
+  .hist h3 { border-bottom-color: var(--c-line); color: var(--c-dark); }
+  table.wf th { background: var(--c-soft); color: var(--c-dark); }
+  #app[data-theme="home"] .card-voc { --c: #3b6ea5; --c-dark: #234a75; --c-soft: #edf4fb; --c-line: #a9c6e4; }
+  #app[data-theme="home"] .card-wf { --c: #c9772f; --c-dark: #8a4b16; --c-soft: #fdf3e9; --c-line: #e8bf98; }
+  #app[data-theme="home"] .tools .ghost { border-color: #b9c6bf; color: #3d5a4b; }
+  #app[data-theme="home"] .tools .ghost:hover { background: #eef6f1; }
+  #app[data-theme="home"] .tools .ghost:first-child { background: #eef6f1; border-color: #7fb394; }
   .homewrap { min-height: calc(100vh - 88px); display: flex; flex-direction: column; }
   .homewrap .center { flex: 1; display: flex; align-items: center; justify-content: center; padding: 30px 0; }
   .homewrap .tools { margin-top: 0; }
@@ -93,6 +116,7 @@ function fmtDate(iso) {
 
 function route() {
   let h = location.hash.replace('#', '');
+  app.dataset.theme = !h ? 'home' : (h.startsWith('voc') ? 'voc' : 'wf');
   if (/^u\d+(i\d+)?$/.test(h)) { location.replace('#ab21-' + h); return; }  // eski linkler
   if (h === 'wf') return wfPage();
   if (h === 'voc') return vocPage();
@@ -130,8 +154,8 @@ function home() {
   const recs = loadRecords();
   const n = BOOKS.reduce((a, B) => a + countRecs(recs, B), 0);
   app.innerHTML = '<div class="homewrap">' + homeHeader + '<div class="sub">Bölüm seç</div><div class="center"><div class="btns row">' +
-    `<button class="btn" onclick="location.hash='voc'">Vocabulary<small>${VOCAB.map(V => V.name).join(' · ')} · ${countVoc(recs)} kayıt</small></button>` +
-    `<button class="btn" onclick="location.hash='wf'">Word Formation<small>${BOOKS.map(B => B.name).join(' · ')} · ${n} kayıt</small></button>` +
+    `<button class="btn card-voc" onclick="location.hash='voc'">Vocabulary<small>${VOCAB.map(V => V.name).join(' · ')} · ${countVoc(recs)} kayıt</small></button>` +
+    `<button class="btn card-wf" onclick="location.hash='wf'">Word Formation<small>${BOOKS.map(B => B.name).join(' · ')} · ${n} kayıt</small></button>` +
     '</div></div>' +
     `<div class="tools"><button class="ghost" onclick="exportRecs()">Kayıtları yedekle (indir)</button><button class="ghost" onclick="document.getElementById('importFile').click()">Yedekten geri yükle</button><div class="info">${lastBackupText()}</div></div></div>`;
   if (backupDue()) app.querySelector('.sub').insertAdjacentHTML('afterend', '<div class="remind"><b>Yedek almayı unutma!</b> Son yedeğin üzerinden 7 günden fazla geçti ya da hiç yedek almadın. Aşağıdaki "Kayıtları yedekle" butonuna bas.</div>');
