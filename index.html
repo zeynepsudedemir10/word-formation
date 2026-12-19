@@ -47,6 +47,10 @@
   .g { color: #1d6b28; font-weight: 700; } .r { color: #b71c1c; font-weight: 700; } .e { color: #777; }
   .rec table { border-collapse: collapse; margin-top: 6px; }
   .rec td, .rec th { border: 1px solid #ddd; padding: 3px 8px; text-align: left; }
+  .homewrap { min-height: calc(100vh - 88px); display: flex; flex-direction: column; }
+  .homewrap .tools { margin-top: auto; padding-top: 40px; }
+  .btns.row { flex-direction: row; flex-wrap: wrap; max-width: 640px; width: 100%; }
+  .btns.row .btn { flex: 1 1 220px; text-align: center; padding: 26px 16px; font-size: 18px; }
   .tools { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 32px; }
   .tools .info { flex-basis: 100%; text-align: center; font-size: 13px; color: #666; }
   .remind { max-width: 420px; margin: 0 auto 18px; border: 1px solid #c62828; background: #fdf3f3; color: #7a1a1a; border-radius: 4px; padding: 10px 12px; font-size: 14px; }
@@ -124,11 +128,11 @@ function countRecs(recs, B) {
 function home() {
   const recs = loadRecords();
   const n = BOOKS.reduce((a, B) => a + countRecs(recs, B), 0);
-  app.innerHTML = homeHeader + '<div class="sub">Bölüm seç</div><div class="btns">' +
+  app.innerHTML = '<div class="homewrap">' + homeHeader + '<div class="sub">Bölüm seç</div><div class="btns row">' +
     `<button class="btn" onclick="location.hash='voc'">Vocabulary<small>${VOCAB.map(V => V.name).join(' · ')} · ${countVoc(recs)} kayıt</small></button>` +
     `<button class="btn" onclick="location.hash='wf'">Word Formation<small>${BOOKS.map(B => B.name).join(' · ')} · ${n} kayıt</small></button>` +
     '</div>' +
-    `<div class="tools"><button class="ghost" onclick="exportRecs()">Kayıtları yedekle (indir)</button><button class="ghost" onclick="document.getElementById('importFile').click()">Yedekten geri yükle</button><div class="info">${lastBackupText()}</div></div>`;
+    `<div class="tools"><button class="ghost" onclick="exportRecs()">Kayıtları yedekle (indir)</button><button class="ghost" onclick="document.getElementById('importFile').click()">Yedekten geri yükle</button><div class="info">${lastBackupText()}</div></div></div>`;
   if (backupDue()) app.querySelector('.sub').insertAdjacentHTML('afterend', '<div class="remind"><b>Yedek almayı unutma!</b> Son yedeğin üzerinden 7 günden fazla geçti ya da hiç yedek almadın. Aşağıdaki "Kayıtları yedekle" butonuna bas.</div>');
 }
 
