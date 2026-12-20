@@ -196,7 +196,7 @@ function unitPage(B, U) {
     U.inputs.map(I => {
       const list = recs[recKey(B, U, I)] || [];
       const last = list[list.length - 1];
-      const info = last ? `Son: ${fmtDate(last.date)} · ${last.correct + (last.corrected || 0)}/${last.total} doğru` : 'Henüz kayıt yok';
+      const info = last ? `${list.length} kayıt · Son: ${fmtDate(last.date)} · ${last.correct + (last.corrected || 0)}/${last.total} doğru` : 'Henüz kayıt yok';
       return `<button class="btn" onclick="location.hash='${B.id}-u${U.unit}i${I.n}'">Input ${I.n}<small>${info}</small></button>`;
     }).join('') + '</div>';
 }
@@ -235,7 +235,7 @@ function vocUnitPage(V, U) {
     U.inputs.map(I => {
       const list = recs[vocKey(V, U, I)] || [];
       const last = list[list.length - 1];
-      const info = last ? `Son: ${fmtDate(last.date)} · ${last.correct + (last.corrected || 0)}/${last.total} doğru` : `${I.words.length} kelime · Henüz kayıt yok`;
+      const info = last ? `${I.words.length} kelime · ${list.length} kayıt · Son: ${fmtDate(last.date)} · ${last.correct + (last.corrected || 0)}/${last.total} doğru` : `${I.words.length} kelime · Henüz kayıt yok`;
       return `<button class="btn" onclick="location.hash='voc-${V.id}-u${U.unit}i${I.n}'">Input ${I.n}<small>${info}</small></button>`;
     }).join('') + '</div>';
 }
@@ -246,10 +246,14 @@ function vocInputPage(V, U, I) {
   let html = vocHeader(V) + `<div class="sub">UNIT ${U.unit}: ${esc(U.title)} — Input ${I.n}</div>` + backBtn(`voc-${V.id}-u${U.unit}`) +
     `<div class="crumbs"><a onclick="location.hash=''">Ana sayfa</a> › <a onclick="location.hash='voc'">Vocabulary</a> › <a onclick="location.hash='voc-${V.id}'">${esc(V.name)}</a> › <a onclick="location.hash='voc-${V.id}-u${U.unit}'">Unit ${U.unit}</a> › Input ${I.n}</div>` +
     '<table class="wf voc"><thead><tr><th>English</th><th>Türkçe</th></tr></thead><tbody>';
+  const acc = (loadRecords().__accepted) || {};
   I.words.forEach(([en, tr], idx) => {
     html += `<tr><td><b>${esc(en)}</b></td><td><div class="ln"><input class="w" data-i="${idx}" autocomplete="off" autocapitalize="off" spellcheck="false"></div></td></tr>`;
-    fields.push({ answer: tr.join(' / '), answers: tr });
+    const accKey = V.id + '|' + en;
+    const all = tr.concat((acc[accKey] || []).filter(a => !tr.some(x => trNorm(x) === trNorm(a))));
+    fields.push({ answer: all.join(' / '), answers: all, prompt: en, accKey });
   });
+  curPrompts = I.words.map(w => w[0]);
   html += '</tbody></table>' +
     `<div class="bar"><button class="primary" id="saveBtn">Kaydet</button><button class="ghost" id="resetBtn">Temizle</button><span class="stat" id="stat"></span><span class="msg" id="msg"></span></div>` +
     `<div class="hist"><h3>Geçmiş kayıtlar — Input ${I.n}</h3><div id="histList"></div></div>`;
@@ -257,6 +261,14 @@ function vocInputPage(V, U, I) {
   wireFields(key, () => vocInputPage(V, U, I));
 }
 
+let curPrompts = null;
+function saveAccepted(f) {
+  const v = f.el.value.trim(); if (!v || !f.accKey) return;
+  const recs = loadRecords(); const acc = recs.__accepted = recs.__accepted || {};
+  const list = acc[f.accKey] = acc[f.accKey] || [];
+  if (!list.some(x => trNorm(x) === trNorm(v))) { list.push(v); saveRecords(recs); }
+  f.answers.push(v);
+}
 function wireFields(key, reset) {
   document.querySelectorAll('input.w').forEach(el => {
     const f = fields[+el.dataset.i];
@@ -308,6 +320,7 @@ function inputPage(B, U, I) {
     `<div class="bar"><button class="primary" id="saveBtn">Kaydet</button><button class="ghost" id="resetBtn">Temizle</button><span class="stat" id="stat"></span><span class="msg" id="msg"></span></div>` +
     `<div class="hist"><h3>Geçmiş kayıtlar — Input ${I.n}</h3><div id="histList"></div></div>`;
   app.innerHTML = html;
+  curPrompts = null;
   wireFields(key, () => inputPage(B, U, I));
 }
 
@@ -337,7 +350,7 @@ function check(f, final) {
           const btn = document.createElement('button');
           btn.className = 'okbtn'; btn.type = 'button'; btn.textContent = 'Benimki de doğru';
           btn.onmousedown = e => e.preventDefault();
-          btn.onclick = () => { f.accepted = true; markDone(f); };
+          btn.onclick = () => { f.accepted = true; saveAccepted(f); markDone(f); };
           h.append(' ', btn);
         }
         f.el.insertAdjacentElement('afterend', h);
@@ -359,7 +372,7 @@ function summary() {
     else if (f.done && f.wrong) { st = 'corrected'; corrected++; }
     else if (f.wrong || norm(f.el.value)) { st = 'wrong'; wrong++; if (norm(f.el.value) && f.attempts[f.attempts.length-1] !== f.el.value.trim()) f.attempts.push(f.el.value.trim()); }
     else { st = 'empty'; empty++; }
-    return { answer: f.answer, status: st, attempts: f.attempts.slice(), revealed: f.revealed };
+    return { answer: f.answer, status: st, attempts: f.attempts.slice(), revealed: f.revealed, prompt: f.prompt, accepted: !!f.accepted };
   });
   return { correct, corrected, wrong, empty, total: fields.length, items };
 }
@@ -384,15 +397,18 @@ function renderHistory(key) {
   const list = (loadRecords()[key] || []).slice().reverse();
   const box = document.getElementById('histList');
   if (!list.length) { box.innerHTML = '<div class="empty">Bu input için henüz kayıt yok.</div>'; return; }
+  const isVoc = key.startsWith('voc-');
   box.innerHTML = list.map((r, k) => {
+    r.items.forEach((it, i) => { if (isVoc && !it.prompt && curPrompts) it.prompt = curPrompts[i]; });
     const bad = r.items.filter(it => it.status === 'wrong' || it.status === 'corrected');
-    const empties = r.items.filter(it => it.status === 'empty').map(it => esc(it.answer));
+    const empties = r.items.filter(it => it.status === 'empty').map(it => isVoc && it.prompt ? `${esc(it.prompt)} (${esc(it.answer)})` : esc(it.answer));
     const rows = bad.map(it => {
       const lbl = { corrected: '<span class="g">Sonradan düzeltildi</span>', wrong: '<span class="r">Yanlış</span>', empty: '<span class="e">Boş</span>' }[it.status];
-      return `<tr><td><b>${esc(it.answer)}</b></td><td>${lbl}${it.revealed ? ' <span class="e">(cevap gösterildi)</span>' : ''}</td><td>${it.attempts.map(esc).join(', ') || '—'}</td></tr>`;
+      const extra = (it.revealed ? ' <span class="e">(cevap gösterildi)</span>' : '') + (it.accepted ? ' <span class="e">(senin cevabın doğru sayıldı)</span>' : '');
+      return `<tr>${isVoc ? `<td><b>${esc(it.prompt || '—')}</b></td>` : ''}<td>${isVoc ? esc(it.answer) : `<b>${esc(it.answer)}</b>`}</td><td>${lbl}${extra}</td><td>${[...new Set(it.attempts)].map(esc).join(', ') || '—'}</td></tr>`;
     }).join('');
     return `<details class="rec"><summary>${fmtDate(r.date)} — <span class="g">${r.correct + r.corrected} doğru</span>${r.corrected ? ` (${r.corrected} tanesi sonradan düzeltildi)` : ''} · <span class="r">${r.wrong} yanlış</span> · <span class="e">${r.empty} boş</span> / ${r.total}</summary>` +
-      `<div class="body">${bad.length ? `<table><tr><th>Doğru cevap</th><th>Durum</th><th>Senin yazdıkların</th></tr>${rows}</table>` : (r.correct ? 'Yanlış yok.' : '')}` +
+      `<div class="body">${bad.length ? `<table><tr>${isVoc ? '<th>Kelime</th>' : ''}<th>Doğru cevap</th><th>Durum</th><th>Senin yazdıkların</th></tr>${rows}</table>` : (r.correct ? 'Yanlış yok.' : '')}` +
       (empties.length ? `<div class="e" style="margin-top:8px"><b>Boş bırakılanlar:</b> ${empties.join(', ')}</div>` : '') +
       `<div style="margin-top:8px"><button class="ghost" style="padding:4px 10px;font-size:13px" onclick="delRec('${key}', ${list.length - 1 - k})">Bu kaydı sil</button></div></div></details>`;
   }).join('');
@@ -418,6 +434,11 @@ document.getElementById('importFile').addEventListener('change', e => {
     try {
       const inc = JSON.parse(t), cur = loadRecords();
       for (const k in inc) {
+        if (k === '__accepted') {
+          const acc = cur.__accepted = cur.__accepted || {};
+          for (const w in inc[k]) { acc[w] = acc[w] || []; for (const a of inc[k][w]) if (!acc[w].some(x => trNorm(x) === trNorm(a))) acc[w].push(a); }
+          continue;
+        }
         const seen = new Set((cur[k] || []).map(r => r.date));
         cur[k] = (cur[k] || []).concat(inc[k].filter(r => !seen.has(r.date))).sort((a, b) => a.date.localeCompare(b.date));
       }
