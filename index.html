@@ -350,7 +350,7 @@ function check(f, final) {
           const btn = document.createElement('button');
           btn.className = 'okbtn'; btn.type = 'button'; btn.textContent = 'Benimki de doğru';
           btn.onmousedown = e => e.preventDefault();
-          btn.onclick = () => { f.accepted = true; saveAccepted(f); markDone(f); };
+          btn.onclick = () => { f.accepted = true; f.acceptedValue = f.el.value.trim(); saveAccepted(f); markDone(f); };
           h.append(' ', btn);
         }
         f.el.insertAdjacentElement('afterend', h);
@@ -368,7 +368,8 @@ function summary() {
   let correct = 0, corrected = 0, wrong = 0, empty = 0;
   const items = fields.map(f => {
     let st;
-    if (f.done && !f.wrong) { st = 'correct'; correct++; }
+    const cleanAccept = f.accepted && f.attempts.every(a => trNorm(a) === trNorm(f.acceptedValue || ''));
+    if (f.done && (!f.wrong || cleanAccept)) { st = 'correct'; correct++; }
     else if (f.done && f.wrong) { st = 'corrected'; corrected++; }
     else if (f.wrong || norm(f.el.value)) { st = 'wrong'; wrong++; if (norm(f.el.value) && f.attempts[f.attempts.length-1] !== f.el.value.trim()) f.attempts.push(f.el.value.trim()); }
     else { st = 'empty'; empty++; }
@@ -400,15 +401,18 @@ function renderHistory(key) {
   const isVoc = key.startsWith('voc-');
   box.innerHTML = list.map((r, k) => {
     r.items.forEach((it, i) => { if (isVoc && !it.prompt && curPrompts) it.prompt = curPrompts[i]; });
-    const bad = r.items.filter(it => it.status === 'wrong' || it.status === 'corrected');
+    const isClean = it => it.accepted && it.attempts.every(a => trNorm(a) === trNorm(it.attempts[it.attempts.length - 1] || ''));
+    const fix = r.items.filter(it => it.status === 'corrected' && isClean(it)).length;
+    const shownCorrected = r.corrected - fix, shownCorrect = r.correct + fix;
+    const bad = r.items.filter(it => (it.status === 'wrong' || it.status === 'corrected') && !(it.status === 'corrected' && isClean(it)));
     const empties = r.items.filter(it => it.status === 'empty').map(it => isVoc && it.prompt ? `${esc(it.prompt)} (${esc(it.answer)})` : esc(it.answer));
     const rows = bad.map(it => {
       const lbl = { corrected: '<span class="g">Sonradan düzeltildi</span>', wrong: '<span class="r">Yanlış</span>', empty: '<span class="e">Boş</span>' }[it.status];
       const extra = (it.revealed ? ' <span class="e">(cevap gösterildi)</span>' : '') + (it.accepted ? ' <span class="e">(senin cevabın doğru sayıldı)</span>' : '');
       return `<tr>${isVoc ? `<td><b>${esc(it.prompt || '—')}</b></td>` : ''}<td>${isVoc ? esc(it.answer) : `<b>${esc(it.answer)}</b>`}</td><td>${lbl}${extra}</td><td>${[...new Set(it.attempts)].map(esc).join(', ') || '—'}</td></tr>`;
     }).join('');
-    return `<details class="rec"><summary>${fmtDate(r.date)} — <span class="g">${r.correct + r.corrected} doğru</span>${r.corrected ? ` (${r.corrected} tanesi sonradan düzeltildi)` : ''} · <span class="r">${r.wrong} yanlış</span> · <span class="e">${r.empty} boş</span> / ${r.total}</summary>` +
-      `<div class="body">${bad.length ? `<table><tr>${isVoc ? '<th>Kelime</th>' : ''}<th>Doğru cevap</th><th>Durum</th><th>Senin yazdıkların</th></tr>${rows}</table>` : (r.correct ? 'Yanlış yok.' : '')}` +
+    return `<details class="rec"><summary>${fmtDate(r.date)} — <span class="g">${shownCorrect + shownCorrected} doğru</span>${shownCorrected ? ` (${shownCorrected} tanesi sonradan düzeltildi)` : ''} · <span class="r">${r.wrong} yanlış</span> · <span class="e">${r.empty} boş</span> / ${r.total}</summary>` +
+      `<div class="body">${bad.length ? `<table><tr>${isVoc ? '<th>Kelime</th>' : ''}<th>Doğru cevap</th><th>Durum</th><th>Senin yazdıkların</th></tr>${rows}</table>` : (shownCorrect ? 'Yanlış yok.' : '')}` +
       (empties.length ? `<div class="e" style="margin-top:8px"><b>Boş bırakılanlar:</b> ${empties.join(', ')}</div>` : '') +
       `<div style="margin-top:8px"><button class="ghost" style="padding:4px 10px;font-size:13px" onclick="delRec('${key}', ${list.length - 1 - k})">Bu kaydı sil</button></div></div></details>`;
   }).join('');
