@@ -74,6 +74,7 @@
   @media (max-width: 560px) { .homegrid { grid-template-columns: 1fr; } .homegrid .card-col { width: 100%; } }
   select.tsel { font: inherit; font-size: 14px; width: 100%; padding: 2px 4px; border: 1px solid #bbb; border-radius: 3px; background: #fff; color: #333; }
   select.tsel.ok, select.tsel.ok:disabled { background: #e3f6e3; border-color: #2e8b3a; color: #1d6b28; font-weight: 700; opacity: 1; }
+  select.tsel:disabled:not(.ok) { background: #f4f4f4; color: #999; }
   select.tsel.bad { background: #fde6e6; border-color: #c62828; color: #b71c1c; }
   td.trh .hint { display: block; }
   table.col { max-width: 860px; margin: 0 auto; }
@@ -290,18 +291,21 @@ function colInputPage(C, U, I) {
   for (let k = trs.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [trs[k], trs[j]] = [trs[j], trs[k]]; }
   const opts = trs.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join('');
   I.items.forEach((it) => {
-    let cell = '';
+    let cell = ''; const rowBlanks = [];
     for (const x of it.t) {
       if (x.s !== undefined) cell += `<span class="sep">${esc(x.s)}</span>`;
       else {
         cell += `<input class="w cw" data-i="${fields.length}" autocomplete="off" autocapitalize="off" spellcheck="false" style="width:11ch">`;
         const alts = [x.w].concat(x.w.includes('/') ? x.w.split('/') : []);
+        rowBlanks.push(fields.length);
         fields.push({ answer: x.w, answers: alts, prompt: phraseText(it) });
       }
     }
     const sIdx = fields.length;
     fields.push({ answer: it.tr, answers: [it.tr], sel: true, prompt: phraseText(it) });
-    html += `<tr><td><div class="ln cln">${cell}</div></td><td class="trh"><select class="tsel" data-i="${sIdx}"><option value="">— Türkçesini seç —</option>${opts}</select></td></tr>`;
+    rowBlanks.forEach(b => { fields[b].rowSel = sIdx; fields[b].rowBlanks = rowBlanks; });
+    const locked = rowBlanks.length > 0;
+    html += `<tr><td><div class="ln cln">${cell}</div></td><td class="trh"><select class="tsel" data-i="${sIdx}"${locked ? ' disabled' : ''}><option value="">${locked ? '— önce boşluğu doldur —' : '— Türkçesini seç —'}</option>${opts}</select></td></tr>`;
   });
   html += '</tbody></table>' +
     `<div class="bar"><button class="primary" id="saveBtn">Kaydet</button><button class="ghost" id="resetBtn">Temizle</button><span class="stat" id="stat"></span><span class="msg" id="msg"></span></div>` +
@@ -393,9 +397,22 @@ function wireFields(key, reset) {
   window.scrollTo(0, 0);
 }
 
+function afterDone(f) {
+  if (f.sel) {
+    const need = fields.filter(g => g.sel && g.answer === f.answer).length;
+    const got = fields.filter(g => g.sel && g.answer === f.answer && g.done).length;
+    if (got >= need) fields.forEach(g => {
+      if (g.sel && !g.done && g.el) [...g.el.options].forEach(o => { if (o.value === f.answer) o.remove(); });
+    });
+  } else if (f.rowSel !== undefined && f.rowBlanks.every(b => fields[b].done)) {
+    const sf = fields[f.rowSel];
+    if (sf.el && !sf.done) { sf.el.disabled = false; sf.el.options[0].textContent = '— Türkçesini seç —'; }
+  }
+}
 function markDone(f) {
   f.done = true; f.el.classList.remove('bad'); f.el.classList.add('ok'); f.el.readOnly = true;
   const h = f.el.parentNode.querySelector('.hint'); if (h && f.answers) h.remove();
+  afterDone(f);
   updateStat();
 }
 
@@ -442,6 +459,7 @@ function check(f, final) {
   if (isOk) {
     f.done = true; f.el.classList.add('ok'); f.el.readOnly = true; if (f.sel) { f.el.disabled = true; removeUsed(f.answer); }
     if (!f.answers) f.el.value = f.answer;
+    afterDone(f);
     focusNext(+f.el.dataset.i);
   } else if (final) {
     f.el.classList.add('bad');
