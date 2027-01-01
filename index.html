@@ -428,13 +428,13 @@ function inputPage(B, U, I) {
   for (const row of I.rows) {
     html += '<tr>';
     for (const cell of row) {
-      html += '<td>';
+      html += '<td>'; const grp = [];
       for (const line of cell) {
         html += '<div class="ln">';
         for (const t of line) {
           if (t.s !== undefined) { if (t.s.trim()) html += `<span class="sep">${esc(t.s.trim())}</span>`; }
           else if (t.b) html += `<b>${esc(t.w)}</b>`;
-          else { html += `<input class="w" data-i="${idx}" autocomplete="off" autocapitalize="off" spellcheck="false">`; fields.push({ answer: t.w }); idx++; }
+          else { html += `<input class="w" data-i="${idx}" autocomplete="off" autocapitalize="off" spellcheck="false">`; const fo = { answer: t.w, grp }; grp.push(fo); fields.push(fo); idx++; }
         }
         html += '</div>';
       }
@@ -455,7 +455,16 @@ function check(f, final) {
   const v = norm(f.el.value);
   f.el.classList.remove('ok', 'bad');
   if (!v) { updateStat(); return; }
-  const isOk = f.answers ? f.answers.some(a => trNorm(a) === trNorm(f.el.value)) : v === norm(f.answer);
+  if (!final && !f.answers && f.grp && f.grp.length > 1 &&
+      f.grp.some(g => !g.done && norm(g.answer) !== v && norm(g.answer).startsWith(v))) { updateStat(); return; }
+  let isOk = f.answers ? f.answers.some(a => trNorm(a) === trNorm(f.el.value)) : v === norm(f.answer);
+  if (!isOk && !f.answers && f.grp && f.grp.length > 1) {
+    // Aynı hücredeki boşlukların sırası önemli değil: boştaki başka bir cevapla eşleşirse cevapları takas et
+    const other = f.grp.find(g => g !== f && !g.done && norm(g.answer) === v);
+    if (other) { const a = f.answer; f.answer = other.answer; other.answer = a; isOk = true;
+      for (const g of [f, other]) { const hn = g.el && g.el.nextElementSibling;
+        if (hn && hn.classList.contains('hint')) hn.innerHTML = 'Doğrusu: <b>' + esc(g.answer) + '</b>'; } }
+  }
   if (isOk) {
     f.done = true; f.el.classList.add('ok'); f.el.readOnly = true; if (f.sel) { f.el.disabled = true; removeUsed(f.answer); }
     if (!f.answers) f.el.value = f.answer;
