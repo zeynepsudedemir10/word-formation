@@ -66,8 +66,16 @@
   .hist h3 { border-bottom-color: var(--c-line); color: var(--c-dark); }
   table.wf th { background: var(--c-soft); color: var(--c-dark); }
   #app[data-theme="home"] .card-voc { --c: #3b6ea5; --c-dark: #234a75; --c-soft: #edf4fb; --c-line: #a9c6e4; }
-  #app[data-theme="col"] { --c: #4f8a6b; --c-dark: #2c5a41; --c-soft: #eef6f1; --c-line: #a7cdb6; }
-  #app[data-theme="home"] .card-col { --c: #4f8a6b; --c-dark: #2c5a41; --c-soft: #eef6f1; --c-line: #a7cdb6; }
+  #app[data-theme="col"] { --c: #7b68a6; --c-dark: #4e3f78; --c-soft: #f3f0f9; --c-line: #c6bbe0; }
+  #app[data-theme="home"] .card-col { --c: #7b68a6; --c-dark: #4e3f78; --c-soft: #f3f0f9; --c-line: #c6bbe0; }
+  .homegrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; max-width: 900px; width: 100%; }
+  .homegrid .btn { text-align: center; padding: 26px 16px; font-size: 18px; }
+  .homegrid .card-col { grid-column: 1 / -1; justify-self: center; width: calc(50% - 5px); }
+  @media (max-width: 560px) { .homegrid { grid-template-columns: 1fr; } .homegrid .card-col { width: 100%; } }
+  select.tsel { font: inherit; font-size: 14px; width: 100%; padding: 2px 4px; border: 1px solid #bbb; border-radius: 3px; background: #fff; color: #333; }
+  select.tsel.ok, select.tsel.ok:disabled { background: #e3f6e3; border-color: #2e8b3a; color: #1d6b28; font-weight: 700; opacity: 1; }
+  select.tsel.bad { background: #fde6e6; border-color: #c62828; color: #b71c1c; }
+  td.trh .hint { display: block; }
   table.col { max-width: 860px; margin: 0 auto; }
   table.col td.trh { color: #555; font-size: 14px; width: 38%; }
   .cln { gap: 0; }
@@ -179,7 +187,7 @@ function countRecs(recs, B) {
 function home() {
   const recs = loadRecords();
   const n = BOOKS.reduce((a, B) => a + countRecs(recs, B), 0);
-  app.innerHTML = '<div class="homewrap">' + homeHeader + '<div class="sub">Bölüm seç</div><div class="center"><div class="btns row">' +
+  app.innerHTML = '<div class="homewrap">' + homeHeader + '<div class="sub">Bölüm seç</div><div class="center"><div class="homegrid">' +
     `<button class="btn card-voc" onclick="location.hash='voc'">Vocabulary<small>${VOCAB.map(V => V.name).join(' · ')} · ${countVoc(recs)} kayıt</small></button>` +
     `<button class="btn card-wf" onclick="location.hash='wf'">Word Formation<small>${BOOKS.map(B => B.name).join(' · ')} · ${n} kayıt</small></button>` +
     `<button class="btn card-col" onclick="location.hash='col'">Collocations<small>${COLLOC.map(C => C.name).join(' · ')} · ${countCol(recs)} kayıt</small></button>` +
@@ -278,23 +286,28 @@ function colInputPage(C, U, I) {
   let html = colHeader(C) + `<div class="sub">UNIT ${U.unit}: ${esc(U.title)} — Input ${I.n}</div>` + backBtn(`col-${C.id}-u${U.unit}`) +
     `<div class="crumbs"><a onclick="location.hash=''">Ana sayfa</a> › <a onclick="location.hash='col'">Collocations</a> › <a onclick="location.hash='col-${C.id}'">${esc(C.name)}</a> › <a onclick="location.hash='col-${C.id}-u${U.unit}'">Unit ${U.unit}</a> › Input ${I.n}</div>` +
     '<table class="wf col"><thead><tr><th>Collocation</th><th>Türkçe</th></tr></thead><tbody>';
-  I.items.forEach((it, idx) => {
+  const trs = [...new Set(I.items.map(it => it.tr))];
+  for (let k = trs.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [trs[k], trs[j]] = [trs[j], trs[k]]; }
+  const opts = trs.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join('');
+  I.items.forEach((it) => {
     let cell = '';
     for (const x of it.t) {
       if (x.s !== undefined) cell += `<span class="sep">${esc(x.s)}</span>`;
       else {
-        cell += `<input class="w cw" data-i="${idx}" autocomplete="off" autocapitalize="off" spellcheck="false" style="width:11ch">`;
+        cell += `<input class="w cw" data-i="${fields.length}" autocomplete="off" autocapitalize="off" spellcheck="false" style="width:11ch">`;
         const alts = [x.w].concat(x.w.includes('/') ? x.w.split('/') : []);
         fields.push({ answer: x.w, answers: alts, prompt: phraseText(it) });
       }
     }
-    html += `<tr><td><div class="ln cln">${cell}</div></td><td class="trh">${esc(it.tr)}</td></tr>`;
+    const sIdx = fields.length;
+    fields.push({ answer: it.tr, answers: [it.tr], sel: true, prompt: phraseText(it) });
+    html += `<tr><td><div class="ln cln">${cell}</div></td><td class="trh"><select class="tsel" data-i="${sIdx}"><option value="">— Türkçesini seç —</option>${opts}</select></td></tr>`;
   });
   html += '</tbody></table>' +
     `<div class="bar"><button class="primary" id="saveBtn">Kaydet</button><button class="ghost" id="resetBtn">Temizle</button><span class="stat" id="stat"></span><span class="msg" id="msg"></span></div>` +
     `<div class="hist"><h3>Geçmiş kayıtlar — Input ${I.n}</h3><div id="histList"></div></div>`;
   app.innerHTML = html;
-  curPrompts = I.items.map(phraseText);
+  curPrompts = fields.map(f => f.prompt);
   wireFields(key, () => colInputPage(C, U, I));
 }
 
@@ -368,6 +381,11 @@ function wireFields(key, reset) {
     el.addEventListener('blur', () => check(f, true));
     el.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); check(f, true); focusNext(+el.dataset.i); } });
   });
+  document.querySelectorAll('select.tsel').forEach(el => {
+    const f = fields[+el.dataset.i];
+    Object.assign(f, { el, wrong: false, attempts: [], done: false, misses: 0, committed: false, revealed: false });
+    el.addEventListener('change', () => { f.committed = false; check(f, true); });
+  });
   document.getElementById('saveBtn').onclick = () => saveRun(key);
   document.getElementById('resetBtn').onclick = () => { if (confirm('Tablo temizlensin mi? (Kayıtlı geçmiş silinmez)')) reset(); };
   updateStat();
@@ -422,7 +440,7 @@ function check(f, final) {
   if (!v) { updateStat(); return; }
   const isOk = f.answers ? f.answers.some(a => trNorm(a) === trNorm(f.el.value)) : v === norm(f.answer);
   if (isOk) {
-    f.done = true; f.el.classList.add('ok'); f.el.readOnly = true;
+    f.done = true; f.el.classList.add('ok'); f.el.readOnly = true; if (f.sel) f.el.disabled = true;
     if (!f.answers) f.el.value = f.answer;
     focusNext(+f.el.dataset.i);
   } else if (final) {
@@ -444,7 +462,7 @@ function check(f, final) {
           btn.onclick = () => { f.accepted = true; f.acceptedValue = f.el.value.trim(); saveAccepted(f); markDone(f); };
           h.append(' ', btn);
         }
-        if (f.el.classList.contains('cw')) f.el.parentNode.append(h); else f.el.insertAdjacentElement('afterend', h);
+        if (f.el.classList.contains('cw') || f.sel) f.el.parentNode.append(h); else f.el.insertAdjacentElement('afterend', h);
       }
     }
   }
