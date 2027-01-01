@@ -440,7 +440,7 @@ function check(f, final) {
   if (!v) { updateStat(); return; }
   const isOk = f.answers ? f.answers.some(a => trNorm(a) === trNorm(f.el.value)) : v === norm(f.answer);
   if (isOk) {
-    f.done = true; f.el.classList.add('ok'); f.el.readOnly = true; if (f.sel) f.el.disabled = true;
+    f.done = true; f.el.classList.add('ok'); f.el.readOnly = true; if (f.sel) { f.el.disabled = true; removeUsed(f.answer); }
     if (!f.answers) f.el.value = f.answer;
     focusNext(+f.el.dataset.i);
   } else if (final) {
@@ -467,6 +467,15 @@ function check(f, final) {
     }
   }
   updateStat();
+}
+
+function removeUsed(t) {
+  const same = fields.filter(g => g.sel && g.answer === t);
+  if (same.some(g => !g.done)) return;
+  fields.forEach(g => {
+    if (!g.sel || g.done) return;
+    [...g.el.options].forEach(o => { if (o.value === t) { if (g.el.value === t) { g.el.value = ''; g.el.classList.remove('bad'); } o.remove(); } });
+  });
 }
 
 function focusNext(i) {
